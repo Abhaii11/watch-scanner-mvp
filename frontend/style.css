@@ -1307,3 +1307,105 @@ body {
 .hud-result-actions .btn-primary {
   width: 100%;
 }
+
+/* ===== Track A: tray photo with tappable watch boxes ===== */
+.tray-photo-card {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.tray-photo-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tray-photo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+  flex: none;
+}
+
+.tray-photo-title {
+  flex: none;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tray-photo-count {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.tray-photo-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #04070c;
+  border: 1px solid var(--border);
+}
+
+.tray-photo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tray-photo-pins {
+  position: absolute;
+  inset: 0;
+}
+
+.tray-pin {
+  position: absolute;
+  padding: 0;
+  background: rgba(8, 11, 16, 0.12);
+  border: 2px solid rgba(79, 140, 255, 0.9);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tray-pin:hover,
+.tray-pin:focus-visible {
+  border-color: var(--green);
+  background: rgba(34, 197, 94, 0.14);
+  outline: none;
+}
+
+.tray-pin-tag {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  max-width: calc(100% - 8px);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(8, 11, 16, 0.88);
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.tray-photo-pins.busy .tray-pin {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.tray-photo-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}

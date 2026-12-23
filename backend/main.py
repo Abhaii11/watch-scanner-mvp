@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
@@ -30,7 +31,9 @@ from backend.schemas import (
     ScanIdentification,
     ScanResult,
     ScanUpdate,
+    TrayDetectResponse,
 )
+from backend.tray_detector import DetectorUnavailable, detect_tray
 
 load_dotenv()
 
@@ -265,6 +268,39 @@ async def create_tray_scan(
         )
         for ident in watches
     ]
+
+
+@app.post("/api/detect-tray", response_model=TrayDetectResponse)
+async def detect_tray_watches(
+    dial_photo: UploadFile = File(...),
+    default_ask: float = Form(..., ge=0),
+    currency: CurrencyCode = Form("INR"),
+    high_density: bool = Form(False),
+) -> TrayDetectResponse:
+    """Find watch boxes in a wide tray photo (Track A).
+
+    Only finds boxes. The user still enters one tray asking price, and each
+    tapped box is sent to POST /api/scan for the full watch card. Returns 503
+    when the optional CV packages are not installed.
+    """
+    image_bytes = await dial_photo.read()
+    _validate_image(image_bytes, "dial_photo")
+    try:
+        found = await run_in_threadpool(
+            detect_tray, image_bytes, high_density=high_density
+        )
+    except DetectorUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return TrayDetectResponse(
+        image_width=found["image_width"],
+        image_height=found["image_height"],
+        default_ask=default_ask,
+        currency=currency,
+        high_density=found["high_density"],
+        watches=found["watches"],
+    )
 
 
 @app.get("/api/scans", response_model=list[ScanResult])

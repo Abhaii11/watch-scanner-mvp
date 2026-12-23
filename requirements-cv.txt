@@ -1,0 +1,7 @@
+# Optional computer-vision packages (Track A tray detection + Track B video).
+# The web app boots and runs without these; requirements.txt is enough.
+# First run downloads yoloe-26n-seg.pt and mobileclip2_b.ts (about 254 MB).
+ultralytics>=8.4.0
+supervision>=0.34.0
+trackers>=2.7.0
+opencv-python>=4.10.0

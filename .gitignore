@@ -14,9 +14,11 @@ __pycache__/
 # Local scan history & runtime uploads
 data/scans.json
 
-# Phase 3 video overlay outputs and downloaded model weights
+# Optional CV model weights, text-encoder files, and video outputs
 out/
 *.pt
+mobileclip*.ts
+*.onnx
 
 # Browser automation / Chromium session profiles
 .chromium-session/

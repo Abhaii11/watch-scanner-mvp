@@ -114,6 +114,22 @@
         <div id="trayList" class="tray-list"></div>
       </section>
 
+      <!-- Track A: wide tray photo with tappable watch boxes -->
+      <section id="trayPhotoCard" class="glass-card tray-photo-card hidden" aria-label="Tray photo scan">
+        <div class="tray-photo-top">
+          <span class="tray-photo-dot" aria-hidden="true"></span>
+          <span id="trayPhotoTitle" class="tray-photo-title">Market scan</span>
+          <span id="trayPhotoCount" class="tray-photo-count"></span>
+          <button id="trayPhotoCloseBtn" type="button" class="btn-ghost" aria-label="Close tray view">✕</button>
+        </div>
+        <div id="trayPhotoStage" class="tray-photo-stage">
+          <img id="trayPhotoImg" class="tray-photo-img" alt="Tray photo with watch boxes" />
+          <div id="trayPhotoPins" class="tray-photo-pins"></div>
+        </div>
+        <p class="tray-photo-hint">Tap a watch box to scan it. Each watch uses the tray ask you entered.</p>
+        <p id="trayPhotoError" class="error-banner hidden" role="alert"></p>
+      </section>
+
       <!-- Result Scan Card -->
       <section id="resultCard" class="glass-card result-card hidden" aria-live="polite">
         <div class="result-header">

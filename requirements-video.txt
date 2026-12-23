@@ -1,6 +1,2 @@
-# Optional packages for Phase 3 (scripts/annotate_video.py only).
-# The web app does not need these; requirements.txt is enough to run it.
-opencv-python>=4.10.0
-supervision>=0.34.1
-trackers>=2.7.1
-ultralytics>=8.4.0
+# Old name for the optional CV packages; kept so old commands still work.
+-r requirements-cv.txt

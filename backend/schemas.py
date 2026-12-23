@@ -111,6 +111,28 @@ class ScanResult(BaseModel):
     comps: list[SoldComp] = Field(default_factory=list)
 
 
+class TrayBox(BaseModel):
+    """One watch box in a tray photo, as a share of the image (0..1)."""
+
+    index: int
+    x1: float = Field(ge=0.0, le=1.0)
+    y1: float = Field(ge=0.0, le=1.0)
+    x2: float = Field(ge=0.0, le=1.0)
+    y2: float = Field(ge=0.0, le=1.0)
+    confidence: float = Field(ge=0.0, le=1.0)
+
+
+class TrayDetectResponse(BaseModel):
+    """Watch boxes found in a wide tray photo (Track A)."""
+
+    image_width: int
+    image_height: int
+    default_ask: float
+    currency: CurrencyCode
+    high_density: bool = False
+    watches: list[TrayBox] = Field(default_factory=list)
+
+
 class ScanUpdate(BaseModel):
     """Editable deal fields for a saved scan (step 7)."""
 

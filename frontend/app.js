@@ -29,6 +29,15 @@ const trayCard = document.getElementById("trayCard");
 const traySummary = document.getElementById("traySummary");
 const trayList = document.getElementById("trayList");
 
+// Track A: tray photo with tappable watch boxes.
+const trayPhotoCard = document.getElementById("trayPhotoCard");
+const trayPhotoTitle = document.getElementById("trayPhotoTitle");
+const trayPhotoCount = document.getElementById("trayPhotoCount");
+const trayPhotoCloseBtn = document.getElementById("trayPhotoCloseBtn");
+const trayPhotoImg = document.getElementById("trayPhotoImg");
+const trayPhotoPins = document.getElementById("trayPhotoPins");
+const trayPhotoError = document.getElementById("trayPhotoError");
+
 const resultCard = document.getElementById("resultCard");
 const resultMockPill = document.getElementById("resultMockPill");
 const confidencePill = document.getElementById("confidencePill");
@@ -494,14 +503,27 @@ scanForm.addEventListener("submit", async (e) => {
   }, 500);
   try {
     if (state.scanMode === "tray") {
-      // Step 6: one row per watch, then pick a row for the full card.
-      const items = await runTrayScan({
+      const trayAsk = Number(askingPriceInput.value || 0);
+      const trayName = dialFile.name || "tray.jpg";
+      // Track A: find watch boxes first. If the server has no CV packages (503),
+      // fall back to the older text tray list (step 6).
+      const detected = await detectTrayPhoto({
         imageBlob: dialFile,
-        fileName: dialFile.name || "tray.jpg",
-        askingPrice: askingPriceInput.value,
+        fileName: trayName,
+        askingPrice: trayAsk,
         currency: state.currency,
       });
-      renderTray(items, Number(askingPriceInput.value), state.currency);
+      if (detected.fallback) {
+        const items = await runTrayScan({
+          imageBlob: dialFile,
+          fileName: trayName,
+          askingPrice: askingPriceInput.value,
+          currency: state.currency,
+        });
+        renderTray(items, trayAsk, state.currency);
+      } else {
+        renderTrayPhoto(dialFile, trayName, trayAsk, state.currency, detected.data);
+      }
     } else {
       const outcome = await runScan({
         imageBlob: dialFile,
@@ -986,6 +1008,159 @@ function renderTray(items, lotAsk, currency) {
     trayList.appendChild(row);
   });
 }
+
+/* ===== Track A: wide tray photo with tappable watch boxes ===== */
+// The server finds watch boxes with YOLOE-26. We draw one pill per box and
+// label it with the tray ask the user entered (never an invented price).
+// Tap a box: crop it with 15% padding and send the crop to POST /api/scan,
+// so it uses the same Gemini/comps/pricing/history path as any other scan.
+let trayPhotoState = null;
+let trayPhotoBusy = false;
+
+function closeTrayPhoto() {
+  trayPhotoCard.classList.add("hidden");
+  trayPhotoPins.innerHTML = "";
+  trayPhotoError.classList.add("hidden");
+  if (trayPhotoState && trayPhotoState.imageUrl) {
+    URL.revokeObjectURL(trayPhotoState.imageUrl);
+  }
+  trayPhotoState = null;
+}
+
+function trayPhotoSummary(ask, currency, count) {
+  const noun = count === 1 ? "watch" : "watches";
+  return `${count} ${noun} detected • Tray ask ${formatMoney(ask, currency)}`;
+}
+
+async function detectTrayPhoto({ imageBlob, fileName, askingPrice, currency }) {
+  // Ask the server for watch boxes. A 503 means the optional CV packages are
+  // not installed, so the caller should use the old text tray list.
+  const formData = new FormData();
+  formData.append("dial_photo", imageBlob, fileName || "tray.jpg");
+  formData.append("default_ask", String(askingPrice));
+  formData.append("currency", currency);
+  let res;
+  try {
+    res = await apiFetch("/api/detect-tray", { method: "POST", body: formData });
+  } catch {
+    throw new Error("No signal. Tray detection needs a connection. Try again when you have signal.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 503) return { fallback: true };
+  if (!res.ok) {
+    throw new Error(scanErrorMessage(res.status, data.detail));
+  }
+  return { data };
+}
+
+function renderTrayPhoto(blob, fileName, ask, currency, data) {
+  closeTrayPhoto();
+  const watches = Array.isArray(data.watches) ? data.watches : [];
+  const imageUrl = URL.createObjectURL(blob);
+  trayPhotoState = { blob, fileName, ask, currency, watches, imageUrl };
+  trayPhotoImg.src = imageUrl;
+  trayPhotoTitle.textContent = "Market scan";
+  trayPhotoCount.textContent = trayPhotoSummary(ask, currency, watches.length);
+  trayPhotoPins.innerHTML = "";
+  if (!watches.length) {
+    trayPhotoError.textContent = "No watches found in this photo. Try a closer photo of the tray.";
+    trayPhotoError.classList.remove("hidden");
+  }
+  watches.forEach((box) => {
+    const pin = document.createElement("button");
+    pin.type = "button";
+    pin.className = "tray-pin";
+    pin.style.left = `${box.x1 * 100}%`;
+    pin.style.top = `${box.y1 * 100}%`;
+    pin.style.width = `${(box.x2 - box.x1) * 100}%`;
+    pin.style.height = `${(box.y2 - box.y1) * 100}%`;
+    pin.setAttribute(
+      "aria-label",
+      `Scan watch ${box.index + 1} at Tray ask ${formatMoney(ask, currency)}`
+    );
+    const tag = document.createElement("span");
+    tag.className = "tray-pin-tag";
+    tag.textContent = `Tray ask ${formatMoney(ask, currency)}`;
+    pin.appendChild(tag);
+    pin.addEventListener("click", () => scanTrayPin(box));
+    trayPhotoPins.appendChild(pin);
+  });
+  trayPhotoCard.classList.remove("hidden");
+  trayPhotoCard.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function cropTrayWatch(blob, box) {
+  // Crop one box on an offscreen canvas, with 15% padding around it.
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not read the tray photo."));
+      el.src = url;
+    });
+    const w = img.naturalWidth || 1;
+    const h = img.naturalHeight || 1;
+    const padX = (box.x2 - box.x1) * 0.15;
+    const padY = (box.y2 - box.y1) * 0.15;
+    const sx = Math.max(0, Math.floor((box.x1 - padX) * w));
+    const sy = Math.max(0, Math.floor((box.y1 - padY) * h));
+    const ex = Math.min(w, Math.ceil((box.x2 + padX) * w));
+    const ey = Math.min(h, Math.ceil((box.y2 + padY) * h));
+    const sw = Math.max(1, ex - sx);
+    const sh = Math.max(1, ey - sy);
+    const scale = Math.min(1, 1024 / Math.max(sw, sh));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(sw * scale));
+    canvas.height = Math.max(1, Math.round(sh * scale));
+    canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) =>
+      canvas.toBlob((cropped) => resolve(cropped), "image/jpeg", 0.85)
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function scanTrayPin(box) {
+  if (trayPhotoBusy || !trayPhotoState) return;
+  trayPhotoBusy = true;
+  trayPhotoPins.classList.add("busy");
+  trayPhotoError.classList.add("hidden");
+  trayPhotoCount.textContent = `Scanning watch ${box.index + 1}…`;
+  try {
+    const crop = await cropTrayWatch(trayPhotoState.blob, box);
+    if (!crop) throw new Error("Could not crop the watch photo.");
+    const outcome = await runScan({
+      imageBlob: crop,
+      fileName: `tray_watch_${box.index + 1}.jpg`,
+      askingPrice: String(trayPhotoState.ask),
+      currency: trayPhotoState.currency,
+    });
+    if (outcome.queued) {
+      showFormNotice("No signal. Scan saved on this phone. It will send when you are back online.");
+    } else {
+      renderResult(outcome.data);
+      await loadHistory();
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  } catch (err) {
+    trayPhotoError.textContent = err.message || "Could not scan this watch. Try again.";
+    trayPhotoError.classList.remove("hidden");
+  } finally {
+    trayPhotoBusy = false;
+    trayPhotoPins.classList.remove("busy");
+    if (trayPhotoState) {
+      trayPhotoCount.textContent = trayPhotoSummary(
+        trayPhotoState.ask,
+        trayPhotoState.currency,
+        trayPhotoState.watches.length
+      );
+    }
+  }
+}
+
+trayPhotoCloseBtn.addEventListener("click", closeTrayPhoto);
 
 function scanErrorMessage(status, detail) {
   // Step 9: friendly, clear messages for scan errors.
