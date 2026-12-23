@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+
+# Local tool folder (Freebuff Desktop project id)
+.freebuff/
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local scan history & runtime uploads
+data/scans.json
+
+# Phase 3 video overlay outputs and downloaded model weights
+out/
+*.pt
+
+# Browser automation / Chromium session profiles
+.chromium-session/
+chromium_session/
+playwright_profile/
+patchright_profile/
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db

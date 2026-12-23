@@ -1,0 +1,18 @@
+[
+  {
+    "match": ["ruhla", "gdr"],
+    "title": "DEMO Ruhla Chronograph 1970s GDR — replace this row with a real sold listing",
+    "price_usd": 185.0,
+    "sold_date": "2026-11-18",
+    "source": "DEMO saved comp (replace in data/comps.json)",
+    "url": ""
+  },
+  {
+    "match": ["ruhla", "gdr"],
+    "title": "DEMO Ruhla Chronograph 1970s GDR — replace this row with a real sold listing",
+    "price_usd": 235.0,
+    "sold_date": "2026-12-02",
+    "source": "DEMO saved comp (replace in data/comps.json)",
+    "url": ""
+  }
+]
