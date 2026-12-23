@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from backend.comps import apply_saved_comps
+from backend.photo_quality import check_photo_quality
 from backend.pricing import calculate_profit_and_verdict
 from backend.scanner import (
     DEFAULT_VISION_MODEL,
@@ -28,6 +29,8 @@ from backend.scanner import (
 )
 from backend.schemas import (
     CurrencyCode,
+    PhotoCheckResponse,
+    PhotoIssue,
     ScanIdentification,
     ScanResult,
     ScanUpdate,
@@ -268,6 +271,25 @@ async def create_tray_scan(
         )
         for ident in watches
     ]
+
+
+@app.post("/api/check-photo", response_model=PhotoCheckResponse)
+async def check_photo(dial_photo: UploadFile = File(...)) -> PhotoCheckResponse:
+    """Check one watch photo for blur, glare, light, and size before a scan.
+
+    Runs on the local server with Pillow only and makes no AI call. The page
+    calls this before POST /api/scan so a bad photo does not waste an API call.
+    """
+    image_bytes = await dial_photo.read()
+    _validate_image(image_bytes, "dial_photo")
+    try:
+        report = await run_in_threadpool(check_photo_quality, image_bytes)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return PhotoCheckResponse(
+        ok=report.ok,
+        issues=[PhotoIssue(**issue) for issue in report.issues],
+    )
 
 
 @app.post("/api/detect-tray", response_model=TrayDetectResponse)

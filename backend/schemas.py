@@ -111,6 +111,20 @@ class ScanResult(BaseModel):
     comps: list[SoldComp] = Field(default_factory=list)
 
 
+class PhotoIssue(BaseModel):
+    """One problem found in a photo before a scan (blur, glare, light, size)."""
+
+    code: str
+    message: str
+
+
+class PhotoCheckResponse(BaseModel):
+    """Result of POST /api/check-photo. No AI call is made."""
+
+    ok: bool
+    issues: list[PhotoIssue] = Field(default_factory=list)
+
+
 class TrayBox(BaseModel):
     """One watch box in a tray photo, as a share of the image (0..1)."""
 

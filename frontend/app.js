@@ -131,15 +131,19 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
 function renderResult(scan) {
   resultCard.classList.remove("hidden");
   // Keep the last shown result so it still opens without a network call.
-  writeStore(LAST_SCAN_KEY, scan);
-  resultMockPill.classList.remove("hidden");
-  if (scan.is_mock) {
+  // A local photo-check retake is not a scan result, so do not cache it.
+  if (!scan.photo_retake) writeStore(LAST_SCAN_KEY, scan);
+  if (scan.photo_retake) {
+    resultMockPill.classList.add("hidden");
+  } else if (scan.is_mock) {
     resultMockPill.textContent = "MOCK MODE";
     resultMockPill.className = "pill pill-mock";
+    resultMockPill.classList.remove("hidden");
   } else {
     const modelLabel = scan.model_used ? ` • ${scan.model_used}` : "";
     resultMockPill.textContent = `LIVE AI ESTIMATE${modelLabel}`;
     resultMockPill.className = "pill pill-live";
+    resultMockPill.classList.remove("hidden");
   }
   confidencePill.textContent = `${scan.confidence.toUpperCase()} CONFIDENCE`;
 
@@ -179,19 +183,25 @@ function renderResult(scan) {
   const isRetake = scan.verdict === "RETAKE" || scan.estimated_net_profit_working === null;
   if (isRetake) {
     // Step 9: a clear title instead of "Unknown — Unknown". The AI note still shows below.
-    watchTitle.textContent = "Retake: one watch only";
-    watchEra.textContent = "This photo did not show one clear watch dial.";
+    // A local photo-check retake says why the photo was not sent.
+    const naText = scan.photo_retake ? "N/A — retake photo" : "N/A — upload one watch";
+    watchTitle.textContent = scan.photo_retake
+      ? "Retake: photo needs a better shot"
+      : "Retake: one watch only";
+    watchEra.textContent = scan.photo_retake
+      ? "This photo was not clear enough, so no scan was sent."
+      : "This photo did not show one clear watch dial.";
     movementHint.classList.add("hidden");
     // A RETAKE has no resale estimate (ranges are 0), so do not show "₹0 – ₹0".
-    workingRangeText.textContent = "N/A — upload one watch";
-    partsRangeText.textContent = "N/A — upload one watch";
+    workingRangeText.textContent = naText;
+    partsRangeText.textContent = naText;
     workingBar.style.width = "0%";
     partsBar.style.width = "0%";
-    netProfitWorking.textContent = "N/A — upload one watch";
+    netProfitWorking.textContent = naText;
     netProfitWorking.className = "profit-value profit-neutral";
-    netProfitParts.textContent = "N/A — upload one watch";
+    netProfitParts.textContent = naText;
     netProfitParts.className = "profit-value profit-neutral";
-    walkAwayPrice.textContent = "N/A — upload one watch";
+    walkAwayPrice.textContent = naText;
     walkAwayPrice.className = "profit-value profit-neutral";
     walkAwaySub.textContent = "Highest offer that keeps the target margin";
     breakdownStrip.classList.add("hidden");
@@ -291,6 +301,11 @@ function renderResult(scan) {
     checklistList.appendChild(li);
   });
   updateProgress();
+
+  // A local photo-check retake has no watch details, so hide those two blocks.
+  const hideDetails = Boolean(scan.photo_retake);
+  redFlagsList.closest(".section-block").classList.toggle("hidden", hideDetails);
+  checklistList.closest(".section-block").classList.toggle("hidden", hideDetails);
 }
 
 // Step 7: compare one sold price with the AI working range.
@@ -535,6 +550,10 @@ scanForm.addEventListener("submit", async (e) => {
       });
       if (outcome.queued) {
         showFormNotice("No signal. Scan saved on this phone. It will send when you are back online.");
+      } else if (outcome.retake) {
+        // Photo check failed: show the retake card instead of calling the AI.
+        renderResult(outcome.retake);
+        resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         renderResult(outcome.data);
         await loadHistory();
@@ -699,8 +718,12 @@ function renderHudResult(scan) {
   const isRetake = scan.verdict === "RETAKE" || scan.estimated_net_profit_working === null;
   if (isRetake) {
     // Step 9: clear title instead of "Unknown — Unknown"; the AI note stays below.
-    hudTitle.textContent = "Retake: one watch only";
-    hudConfidence.textContent = "POINT AT ONE WATCH DIAL";
+    hudTitle.textContent = scan.photo_retake
+      ? "Retake: photo needs a better shot"
+      : "Retake: one watch only";
+    hudConfidence.textContent = scan.photo_retake
+      ? "NO SCAN SENT — PHOTO CHECK"
+      : "POINT AT ONE WATCH DIAL";
     // A RETAKE has no resale estimate (ranges are 0), so do not show "₹0 – ₹0".
     hudWorkingRange.textContent = "N/A — retake";
     hudWorkingRange.className = "profit-neutral";
@@ -788,6 +811,12 @@ async function scanHud() {
       hudSnapshot.removeAttribute("src");
       hudHint.classList.remove("hidden");
       setHudError("No signal. Scan saved on this phone and will send when you are back online.");
+      return;
+    }
+    if (outcome.retake) {
+      // Photo check failed: show the retake sheet in the HUD, no AI call.
+      hudLastScan = outcome.retake;
+      renderHudResult(outcome.retake);
       return;
     }
     hudLastScan = outcome.data;
@@ -951,6 +980,60 @@ function scanFormData(blob, fileName, askingPrice, currency, casebackBlob, caseb
 function sendScan({ blob, fileName, casebackBlob, casebackName, askingPrice, currency }) {
   const formData = scanFormData(blob, fileName, askingPrice, currency, casebackBlob, casebackName);
   return postScanForm("/api/scan", formData);
+}
+
+async function checkPhotoQuality(blob, fileName) {
+  // Ask the local server to check the photo first (Pillow only, no AI call).
+  // If the check itself fails, let the scan go on so it never blocks a scan.
+  try {
+    const formData = new FormData();
+    formData.append("dial_photo", blob, fileName || "photo.jpg");
+    const res = await apiFetch("/api/check-photo", { method: "POST", body: formData });
+    if (!res.ok) return { ok: true, issues: [] };
+    const data = await res.json().catch(() => ({}));
+    return { ok: data.ok !== false, issues: Array.isArray(data.issues) ? data.issues : [] };
+  } catch {
+    return { ok: true, issues: [] };
+  }
+}
+
+function photoRetakeResult(askingPrice, currency, issues) {
+  // Local RETAKE result for a photo that failed the quality check. It has the
+  // same shape as a scan result so the card and HUD can show it. It is not
+  // saved to history and makes no AI call.
+  const messages = issues.map((issue) => issue.message).filter(Boolean);
+  return {
+    scan_id: "",
+    created_at: new Date().toISOString(),
+    brand: "Photo check",
+    model: "",
+    era: "",
+    confidence: "low",
+    resale_working_min: 0,
+    resale_working_max: 0,
+    resale_parts_min: 0,
+    resale_parts_max: 0,
+    currency: currency === "USD" ? "USD" : "INR",
+    asking_price: Number(askingPrice) || 0,
+    marketplace_fee_pct: 0,
+    fixed_order_fee_usd: 0,
+    marketplace_fee_amount: 0,
+    marketplace_fee_parts_amount: 0,
+    repair_buffer: 0,
+    estimated_net_profit_working: null,
+    estimated_net_profit_parts: null,
+    target_margin_pct: 30,
+    walk_away_price: null,
+    verdict: "RETAKE",
+    red_flags: [],
+    inspection_checklist: [],
+    comps_source: "",
+    ebay_query: "",
+    is_mock: false,
+    is_single_watch: false,
+    uncertainty_note: messages.join(" "),
+    photo_retake: true,
+  };
 }
 
 async function runTrayScan({ imageBlob, fileName, askingPrice, currency }) {
@@ -1139,6 +1222,9 @@ async function scanTrayPin(box) {
     });
     if (outcome.queued) {
       showFormNotice("No signal. Scan saved on this phone. It will send when you are back online.");
+    } else if (outcome.retake) {
+      renderResult(outcome.retake);
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       renderResult(outcome.data);
       await loadHistory();
@@ -1241,6 +1327,11 @@ async function runScan(options) {
     return { queued: true };
   }
   try {
+    // Photo check first: no AI cost, and a bad photo gets a clear retake hint.
+    const check = await checkPhotoQuality(options.imageBlob, options.fileName);
+    if (!check.ok && check.issues.length) {
+      return { retake: photoRetakeResult(options.askingPrice, options.currency, check.issues) };
+    }
     const data = await sendScan({
       blob: options.imageBlob,
       fileName: options.fileName,

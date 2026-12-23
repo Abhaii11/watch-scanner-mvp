@@ -51,6 +51,10 @@ resale range, an estimated net profit, and a manual inspection checklist.
 - **Deterministic profit math** — one module (`backend/pricing.py`) handles
   marketplace fee %, fixed order fee, optional international fee, repair buffer,
   walk-away price, and the verdict.
+- **Photo check before scan** — the server checks the photo for blur, glare,
+  dark or bright light, and a too-small watch before any AI call. A bad photo
+  gets a clear retake card with plain hints, and no API call or history entry
+  is made. The check runs locally with Pillow only and works in mock mode too.
 - **Saved sold comps** — add real sold prices in `data/comps.json`. Matching
   rows replace the AI resale guess for that watch.
 - **History and trip tracking** — saved scans with thumbnails, bought/sold
@@ -201,6 +205,7 @@ Card data comes from:
 | --- | --- | --- |
 | `GET` | `/api/health` | Mode, passcode flag, model names |
 | `POST` | `/api/scan` | Scan one watch (photo + ask) and save it |
+| `POST` | `/api/check-photo` | Local photo check before a scan (no AI call) |
 | `POST` | `/api/scan-tray` | Text tray list (not saved) |
 | `POST` | `/api/detect-tray` | Find watch boxes in a tray photo (503 without CV packages) |
 | `GET` | `/api/scans` | Saved scan history (newest first) |
