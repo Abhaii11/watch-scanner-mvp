@@ -6,10 +6,20 @@ import os
 import re
 
 from google import genai
-from google.genai import _interactions_errors
 from google.genai import errors as genai_errors
+import httpx
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import ValidationError
+
+try:
+    from google.genai import _interactions_errors as _genai_interactions_errors
+except ImportError:  # google-genai < 3.0 (e.g. Python 3.10)
+    _genai_interactions_errors = None
+
+try:
+    from google.genai._gaos.errors import GenAiError as _GaosGenAiError
+except ImportError:
+    _GaosGenAiError = None
 
 from backend.schemas import ScanIdentification, WatchTrayPayload, WatchVisionPayload
 
@@ -22,10 +32,26 @@ MAX_IMAGE_DIM = 768
 # Model that worked in real tests. gemini-3.8-flash returned 503.
 DEFAULT_VISION_MODEL = "gemini-3.5-flash-lite"
 
-# The interactions endpoint raises its own error classes, separate from
-# google.genai.errors. Catch both so real API errors are handled.
-_API_ERROR_TYPES = (genai_errors.APIError, _interactions_errors.APIError)
-_TIMEOUT_ERROR_TYPES = (TimeoutError, _interactions_errors.APITimeoutError)
+# The interactions endpoint raises its own error classes depending on the
+# installed google-genai version (2.x vs 3.x), separate from google.genai.errors.
+_API_ERROR_TYPES: tuple[type[BaseException], ...] = tuple(
+    cls
+    for cls in (
+        genai_errors.APIError,
+        getattr(_genai_interactions_errors, "APIError", None),
+        _GaosGenAiError,
+    )
+    if cls is not None
+)
+_TIMEOUT_ERROR_TYPES: tuple[type[BaseException], ...] = tuple(
+    cls
+    for cls in (
+        TimeoutError,
+        httpx.TimeoutException,
+        getattr(_genai_interactions_errors, "APITimeoutError", None),
+    )
+    if cls is not None
+)
 
 # Status codes that mean "try the fallback model": rate limit or server busy.
 RETRYABLE_STATUS_CODES = (429, 503)
