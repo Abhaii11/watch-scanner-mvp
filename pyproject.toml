@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watch-scanner-mvp"
+version = "0.1.0"
+description = "Local-first flea-market and vintage watch scanner with deterministic profit math."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "python-multipart>=0.0.12",
+  "python-dotenv>=1.0.1",
+  "pydantic>=2.9.0",
+  "pillow>=10.4.0",
+  "httpx>=0.27.0",
+  "google-genai>=2.3.0",
+]
+
+[project.optional-dependencies]
+cv = [
+  "ultralytics>=8.4.0",
+  "supervision>=0.34.0",
+  "trackers>=2.7.0",
+  "opencv-python>=4.10.0",
+]
+dev = [
+  "ruff>=0.8.0",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E501", "E402"]

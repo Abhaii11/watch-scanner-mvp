@@ -8,6 +8,8 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import tempfile
+import threading
 from uuid import uuid4
 
 from dotenv import load_dotenv
@@ -49,6 +51,7 @@ MAX_SCANS = 50
 MAX_DATA_FILE_BYTES = 2 * 1024 * 1024  # 2 MB for data/scans.json
 MAX_REQUEST_BYTES = 20 * 1024 * 1024  # 20 MB per API request (15 MB photo + form)
 THUMBNAIL_MAX_SIDE = 160
+_SCANS_LOCK = threading.RLock()
 
 app = FastAPI(title="Watch Scanner MVP", version="0.1.0")
 
@@ -62,12 +65,13 @@ def _ensure_data_file() -> None:
 
 def _load_scans() -> list[dict]:
     """Read saved scans from local JSON storage."""
-    _ensure_data_file()
-    try:
-        raw = DATA_FILE.read_text(encoding="utf-8").strip()
-        return json.loads(raw) if raw else []
-    except json.JSONDecodeError:
-        return []
+    with _SCANS_LOCK:
+        _ensure_data_file()
+        try:
+            raw = DATA_FILE.read_text(encoding="utf-8").strip()
+            return json.loads(raw) if raw else []
+        except json.JSONDecodeError:
+            return []
 
 
 def _trim_scans(scans: list[dict]) -> list[dict]:
@@ -80,10 +84,50 @@ def _trim_scans(scans: list[dict]) -> list[dict]:
 
 
 def _save_scans(scans: list[dict]) -> None:
-    """Persist scan list to local JSON storage, trimmed to the limits."""
-    _ensure_data_file()
-    trimmed = _trim_scans(scans)
-    DATA_FILE.write_text(json.dumps(trimmed, indent=2), encoding="utf-8")
+    """Persist scan list to local JSON storage atomically, trimmed to limits."""
+    with _SCANS_LOCK:
+        _ensure_data_file()
+        trimmed = _trim_scans(scans)
+        payload = json.dumps(trimmed, indent=2)
+        tmp_path: str | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=DATA_FILE.parent,
+                prefix=".scans.",
+                suffix=".tmp",
+                delete=False,
+            ) as tmp:
+                tmp.write(payload)
+                tmp.flush()
+                tmp_path = tmp.name
+            os.replace(tmp_path, DATA_FILE)
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+
+
+async def _read_upload_bytes(upload: UploadFile, label: str) -> bytes:
+    """Read an uploaded file in bounded chunks so chunked transfers cannot exceed MAX_REQUEST_BYTES."""
+    limit = MAX_REQUEST_BYTES
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload.read(64 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise HTTPException(
+                status_code=413,
+                detail=f"{label} exceeds maximum request size ({limit} bytes).",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _validate_image(image_bytes: bytes, label: str) -> None:
@@ -175,19 +219,30 @@ def _scanner_call(func) -> list[ScanIdentification] | ScanIdentification:
 
 @app.middleware("http")
 async def guard_api(request: Request, call_next):
-    """Step 8: size limit on API requests and an optional shared passcode."""
+    """Enforce API request limits, optional passcode, and baseline security headers."""
     if request.url.path.startswith("/api/"):
         content_length = request.headers.get("content-length", "")
         if content_length.isdigit() and int(content_length) > MAX_REQUEST_BYTES:
-            return JSONResponse(
+            response = JSONResponse(
                 {"detail": "Request is too large (max 20 MB)."}, status_code=413
             )
-        required_passcode = os.getenv("APP_PASSCODE", "").strip()
-        if required_passcode and request.url.path != "/api/health":
-            supplied = request.headers.get("x-app-passcode", "").strip()
-            if not hmac.compare_digest(supplied, required_passcode):
-                return JSONResponse({"detail": "Passcode required."}, status_code=401)
-    return await call_next(request)
+        else:
+            required_passcode = os.getenv("APP_PASSCODE", "").strip()
+            if required_passcode and request.url.path != "/api/health":
+                supplied = request.headers.get("x-app-passcode", "").strip()
+                if not hmac.compare_digest(supplied, required_passcode):
+                    response = JSONResponse({"detail": "Passcode required."}, status_code=401)
+                else:
+                    response = await call_next(request)
+            else:
+                response = await call_next(request)
+    else:
+        response = await call_next(request)
+
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    return response
 
 
 @app.get("/api/health")
@@ -210,13 +265,13 @@ async def create_scan(
     currency: CurrencyCode = Form("INR"),
 ) -> ScanResult:
     """Identify a watch photo, compute conservative profit math, and save locally."""
-    dial_bytes = await dial_photo.read()
+    dial_bytes = await _read_upload_bytes(dial_photo, "dial_photo")
     _validate_image(dial_bytes, "dial_photo")
 
     caseback_bytes: bytes | None = None
     caseback_name: str | None = None
     if caseback_photo is not None and caseback_photo.filename:
-        caseback_bytes = await caseback_photo.read()
+        caseback_bytes = await _read_upload_bytes(caseback_photo, "caseback_photo")
         _validate_image(caseback_bytes, "caseback_photo")
         caseback_name = caseback_photo.filename
 
@@ -232,9 +287,10 @@ async def create_scan(
         thumbnail=_thumbnail_data_url(dial_bytes),
     )
 
-    scans = _load_scans()
-    scans.insert(0, result.model_dump())
-    _save_scans(scans)
+    with _SCANS_LOCK:
+        scans = _load_scans()
+        scans.insert(0, result.model_dump())
+        _save_scans(scans)
     return result
 
 
@@ -250,7 +306,7 @@ async def create_tray_scan(
     shows the net profit if one watch costs that share. Rows are not saved to
     history; pick one row to view the full card.
     """
-    dial_bytes = await dial_photo.read()
+    dial_bytes = await _read_upload_bytes(dial_photo, "dial_photo")
     _validate_image(dial_bytes, "dial_photo")
     watches = _scanner_call(lambda: scan_tray(dial_bytes))
 
@@ -280,7 +336,7 @@ async def check_photo(dial_photo: UploadFile = File(...)) -> PhotoCheckResponse:
     Runs on the local server with Pillow only and makes no AI call. The page
     calls this before POST /api/scan so a bad photo does not waste an API call.
     """
-    image_bytes = await dial_photo.read()
+    image_bytes = await _read_upload_bytes(dial_photo, "dial_photo")
     _validate_image(image_bytes, "dial_photo")
     try:
         report = await run_in_threadpool(check_photo_quality, image_bytes)
@@ -305,7 +361,7 @@ async def detect_tray_watches(
     tapped box is sent to POST /api/scan for the full watch card. Returns 503
     when the optional CV packages are not installed.
     """
-    image_bytes = await dial_photo.read()
+    image_bytes = await _read_upload_bytes(dial_photo, "dial_photo")
     _validate_image(image_bytes, "dial_photo")
     try:
         found = await run_in_threadpool(
@@ -334,24 +390,26 @@ def list_scans() -> list[dict]:
 @app.patch("/api/scans/{scan_id}", response_model=ScanResult)
 def update_scan(scan_id: str, update: ScanUpdate) -> dict:
     """Save what the user bought and sold a watch for (step 7 trip tracking)."""
-    scans = _load_scans()
-    for scan in scans:
-        if scan.get("scan_id") == scan_id:
-            scan["bought_price"] = update.bought_price
-            scan["sold_price"] = update.sold_price
-            _save_scans(scans)
-            return scan
+    with _SCANS_LOCK:
+        scans = _load_scans()
+        for scan in scans:
+            if scan.get("scan_id") == scan_id:
+                scan["bought_price"] = update.bought_price
+                scan["sold_price"] = update.sold_price
+                _save_scans(scans)
+                return scan
     raise HTTPException(status_code=404, detail=f"Scan '{scan_id}' not found.")
 
 
 @app.delete("/api/scans/{scan_id}")
 def delete_scan(scan_id: str) -> JSONResponse:
     """Delete a saved scan by ID."""
-    scans = _load_scans()
-    remaining = [s for s in scans if s.get("scan_id") != scan_id]
-    if len(remaining) == len(scans):
-        raise HTTPException(status_code=404, detail=f"Scan '{scan_id}' not found.")
-    _save_scans(remaining)
+    with _SCANS_LOCK:
+        scans = _load_scans()
+        remaining = [s for s in scans if s.get("scan_id") != scan_id]
+        if len(remaining) == len(scans):
+            raise HTTPException(status_code=404, detail=f"Scan '{scan_id}' not found.")
+        _save_scans(remaining)
     return JSONResponse({"deleted": scan_id})
 
 

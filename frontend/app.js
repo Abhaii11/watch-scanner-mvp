@@ -4,6 +4,32 @@ const state = {
   scanMode: "single", // "single" = one watch, "tray" = tray list (step 6)
 };
 
+const VALID_VERDICTS = new Set(["BUY", "CHECK_FIRST", "PASS", "RETAKE"]);
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeVerdict(value) {
+  return VALID_VERDICTS.has(value) ? value : "PASS";
+}
+
+function safeHttpUrl(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+}
+
+function safeImageDataUrl(raw) {
+  if (typeof raw !== "string") return "";
+  return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw) ? raw : "";
+}
+
 const scanForm = document.getElementById("scanForm");
 const dialInput = document.getElementById("dialInput");
 const casebackInput = document.getElementById("casebackInput");
@@ -255,10 +281,11 @@ function renderResult(scan) {
     compsList.innerHTML = "";
     comps.forEach((comp) => {
       const li = document.createElement("li");
-      const titleEl = document.createElement(comp.url ? "a" : "span");
+      const url = safeHttpUrl(comp.url);
+      const titleEl = document.createElement(url ? "a" : "span");
       titleEl.textContent = comp.title;
-      if (comp.url) {
-        titleEl.href = comp.url;
+      if (url) {
+        titleEl.href = url;
         titleEl.target = "_blank";
         titleEl.rel = "noopener noreferrer";
       }
@@ -366,27 +393,30 @@ function renderHistory() {
   state.scans.forEach((scan) => {
     const card = document.createElement("div");
     card.className = "history-item";
-    const thumb = scan.thumbnail
-      ? `<img class="history-thumb" src="${scan.thumbnail}" alt="Watch photo" />`
+    const safeThumb = safeImageDataUrl(scan.thumbnail);
+    const thumb = safeThumb
+      ? `<img class="history-thumb" src="${escapeHtml(safeThumb)}" alt="Watch photo" />`
       : "";
+    const verdict = safeVerdict(scan.verdict);
+    const safeScanId = escapeHtml(scan.scan_id);
     const boughtVal = typeof scan.bought_price === "number" ? scan.bought_price : "";
     const soldVal = typeof scan.sold_price === "number" ? scan.sold_price : "";
     card.innerHTML = `
       ${thumb}
       <div class="history-item-top">
-        <strong>${scan.brand}</strong>
-        <span class="verdict-badge verdict-${scan.verdict}" style="padding:3px 8px;font-size:0.72rem;">${scan.verdict.replace("_", " ")}</span>
+        <strong>${escapeHtml(scan.brand)}</strong>
+        <span class="verdict-badge verdict-${verdict}" style="padding:3px 8px;font-size:0.72rem;">${escapeHtml(verdict.replace("_", " "))}</span>
       </div>
-      <div style="font-size:0.82rem;color:var(--muted);">${scan.model} • Ask ${formatMoney(scan.asking_price, scan.currency)}</div>
+      <div style="font-size:0.82rem;color:var(--muted);">${escapeHtml(scan.model)} • Ask ${escapeHtml(formatMoney(scan.asking_price, scan.currency))}</div>
       <div class="history-deal">
-        <input type="number" min="0" step="any" inputmode="decimal" data-bought placeholder="Bought" value="${boughtVal}" aria-label="Bought price" />
-        <input type="number" min="0" step="any" inputmode="decimal" data-sold placeholder="Sold" value="${soldVal}" aria-label="Sold price" />
+        <input type="number" min="0" step="any" inputmode="decimal" data-bought placeholder="Bought" value="${escapeHtml(boughtVal)}" aria-label="Bought price" />
+        <input type="number" min="0" step="any" inputmode="decimal" data-sold placeholder="Sold" value="${escapeHtml(soldVal)}" aria-label="Sold price" />
         <button type="button" class="btn-link" data-save>Save</button>
       </div>
-      <div class="deal-compare">${dealCompare(scan)}</div>
+      <div class="deal-compare">${escapeHtml(dealCompare(scan))}</div>
       <div class="history-item-actions">
-        <button type="button" class="btn-link" data-load="${scan.scan_id}">View card</button>
-        <button type="button" class="btn-delete" data-delete="${scan.scan_id}">Delete</button>
+        <button type="button" class="btn-link" data-load="${safeScanId}">View card</button>
+        <button type="button" class="btn-delete" data-delete="${safeScanId}">Delete</button>
       </div>
     `;
     card.querySelector("[data-load]").addEventListener("click", () => {
@@ -1073,15 +1103,16 @@ function renderTray(items, lotAsk, currency) {
       ? formatMoney(item.estimated_net_profit_working, item.currency)
       : "N/A";
     const netClass = typeof item.estimated_net_profit_working === "number" && item.estimated_net_profit_working >= 0 ? "profit-positive" : "profit-negative";
+    const verdict = safeVerdict(item.verdict);
     row.innerHTML = `
       <div class="tray-row-main">
-        <strong>${item.brand} — ${item.model}</strong>
-        <span>${item.confidence.toUpperCase()} confidence</span>
+        <strong>${escapeHtml(item.brand)} — ${escapeHtml(item.model)}</strong>
+        <span>${escapeHtml(String(item.confidence ?? "").toUpperCase())} confidence</span>
       </div>
       <div class="tray-row-nums">
-        <span>Working ${rangeText}</span>
-        <span class="${netClass}">Net ${netText}</span>
-        <span class="verdict-badge verdict-${item.verdict}" style="padding:3px 8px;font-size:0.72rem;">${item.verdict.replace("_", " ")}</span>
+        <span>Working ${escapeHtml(rangeText)}</span>
+        <span class="${netClass}">Net ${escapeHtml(netText)}</span>
+        <span class="verdict-badge verdict-${verdict}" style="padding:3px 8px;font-size:0.72rem;">${escapeHtml(verdict.replace("_", " "))}</span>
       </div>
     `;
     row.addEventListener("click", () => {

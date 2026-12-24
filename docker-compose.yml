@@ -1,0 +1,21 @@
+services:
+  watch-scanner:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SCAN_MODE: ${SCAN_MODE:-mock}
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-INR}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}
+      APP_PASSCODE: ${APP_PASSCODE:-}
+    volumes:
+      - watch_scanner_data:/app/data
+      - ./data/comps.json:/app/data/comps.json:ro
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  watch_scanner_data:

@@ -1,9 +1,6 @@
 # Environment & secrets
 .env
 
-# Local tool folder (Freebuff Desktop project id)
-.freebuff/
-
 # Python virtual environments & cache
 .venv/
 venv/

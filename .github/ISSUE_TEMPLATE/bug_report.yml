@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a problem or unexpected behavior in Watch Scanner MVP
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please fill in the details below so we can reproduce it.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: dropdown
+    id: scan_mode
+    attributes:
+      label: Scan mode (`SCAN_MODE`)
+      options:
+        - mock
+        - vision_api
+        - lens
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and browser / device if mobile UI
+      placeholder: e.g. macOS 15 / Python 3.12 / Safari iOS
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the server with ...
+        2. Upload or capture photo ...
+        3. Observe error ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or console logs (sanitize any API keys!)
+      render: text

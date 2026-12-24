@@ -8,6 +8,7 @@ A local-first web app for flea-market and vintage watch hunting.
 Take a photo, enter the asking price, and get a watch ID, a conservative
 resale range, an estimated net profit, and a manual inspection checklist.
 
+[![CI](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![No build tools](https://img.shields.io/badge/frontend-vanilla%20HTML%2FCSS%2FJS-f7df1e?logo=javascript&logoColor=black)](#)
@@ -102,7 +103,13 @@ Copy-Item .env.example .env
 .venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open <http://localhost:8000> and scan.
+### Docker (optional)
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:8000> and scan. The container runs as a non-root user in `SCAN_MODE=mock` by default with zero API keys needed.
 
 The default is `SCAN_MODE=mock`, so the app works with **no API key and no cost**.
 
@@ -249,7 +256,14 @@ watch-scanner-mvp/
 ├── sample_clips/          # Test tray clip (credits inside)
 ├── requirements.txt       # Core app
 ├── requirements-cv.txt    # Optional CV and video packages
-└── requirements-video.txt # Old name, points to requirements-cv.txt
+├── requirements-video.txt # Old name, points to requirements-cv.txt
+├── pyproject.toml         # Project & Ruff lint config
+├── Dockerfile             # Non-root container image
+├── docker-compose.yml     # One-command local deployment
+├── CHANGELOG.md           # Release history
+├── CONTRIBUTING.md        # Contribution guide
+├── SECURITY.md            # Security policy & reporting
+└── CODE_OF_CONDUCT.md     # Community standards
 ```
 
 ---
@@ -272,7 +286,10 @@ model weights (`*.pt`, `*.onnx`), text-encoder files (`mobileclip*.ts`),
   `sample_clips/README.md`).
 - Code is under the MIT License (`LICENSE`).
 
-## 📚 Dev docs
+## 🤝 Contributing & Docs
 
-- `HANDOVER.md` — build log, decisions, and test notes.
-- `CLAUDE.md` — project rules.
+- [CHANGELOG.md](CHANGELOG.md) — release history and notable changes.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development setup, guardrails, and PR workflow.
+- [SECURITY.md](SECURITY.md) — private vulnerability reporting and deployment notes.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community guidelines.
+- [CLAUDE.md](CLAUDE.md) — architecture & engineering rules.
