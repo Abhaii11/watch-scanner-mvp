@@ -7,6 +7,8 @@ venv/
 __pycache__/
 *.py[cod]
 *$py.class
+.ruff_cache/
+.pytest_cache/
 
 # Local scan history & runtime uploads
 data/scans.json
@@ -16,6 +18,9 @@ out/
 *.pt
 mobileclip*.ts
 *.onnx
+
+# Local agent/tool folders
+.freebuff/
 
 # Browser automation / Chromium session profiles
 .chromium-session/

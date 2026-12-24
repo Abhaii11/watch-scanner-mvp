@@ -11,7 +11,7 @@ resale range, an estimated net profit, and a manual inspection checklist.
 [![CI](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![No build tools](https://img.shields.io/badge/frontend-vanilla%20HTML%2FCSS%2FJS-f7df1e?logo=javascript&logoColor=black)](#)
+[![No build tools](https://img.shields.io/badge/frontend-vanilla%20HTML%2FCSS%2FJS-f7df1e?logo=javascript&logoColor=black)](frontend/index.html)
 [![Runs offline](https://img.shields.io/badge/mock%20mode-no%20API%20key%20needed-2ea043](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -243,6 +243,7 @@ watch-scanner-mvp/
 │   ├── scanner.py         # Mock and Gemini Vision adapters
 │   ├── pricing.py         # Fees, net profit, verdict, walk-away price
 │   ├── comps.py           # Saved sold comps matching
+│   ├── photo_quality.py   # Pre-scan photo check (Pillow only)
 │   ├── schemas.py         # Pydantic models
 │   └── tray_detector.py   # Optional YOLOE-26 tray box finder
 ├── frontend/              # Vanilla HTML / CSS / JS single page
