@@ -19,6 +19,42 @@ resale range, an estimated net profit, and a manual inspection checklist.
 
 ---
 
+## 🖼️ Preview
+
+Add a watch photo, type the seller's asking price, and scan:
+
+<img src="docs/screenshots/01-home.png" width="720" alt="Watch Scanner home screen with a watch photo and asking price filled in">
+
+Demo in **mock mode** (no API key needed): the app checks the photo, then shows
+the result card with the verdict, resale range, walk-away price, and net profit.
+
+![Demo: scan a watch and get a verdict](docs/media/demo-scan.gif)
+
+▶ [Watch the demo video (MP4)](docs/media/demo-scan.mp4)
+
+<img src="docs/screenshots/02-result-card.png" width="620" alt="Scan result card with verdict, resale range, sold comps, walk-away price, net profit, red flags, and inspection checklist">
+
+Mock mode always returns the same sample watch and the two **DEMO** sold comps.
+Turn on `SCAN_MODE=vision_api` for real watch ID.
+
+### Sample media
+
+Sample watch photos used by the scanner:
+
+| Rolex Datejust (1987) | Seiko SKX007 | Vacheron Patrimony |
+| --- | --- | --- |
+| ![Rolex Datejust 1987](sample_images/rolex_datejust_1987.jpg) | ![Seiko SKX007](sample_images/seiko_skx007.jpg) | ![Vacheron Patrimony](sample_images/vacheron_patrimony.jpg) |
+
+Sample tray clip for the optional video overlay (Track B):
+
+▶ [Open the sample tray clip](sample_clips/tray_watches_red.mp4)
+
+The clip shows the three overlay beats: tray pan with **Tray ask** pills,
+caseback reticle and dial ring, then the **Market scan** card.
+See [Optional video overlay](#-optional-video-overlay-track-b) to render it yourself.
+
+---
+
 ## ✨ What it does
 
 | Step | What happens |
@@ -253,6 +289,9 @@ watch-scanner-mvp/
 ├── data/
 │   ├── comps.json         # Sample sold comps (DEMO rows)
 │   └── scans.json         # Local history (gitignored)
+├── docs/
+│   ├── screenshots/       # App screenshots for the README
+│   └── media/             # Demo GIF and MP4 (mock mode)
 ├── sample_images/         # Test watch photos (credits inside)
 ├── sample_clips/          # Test tray clip (credits inside)
 ├── requirements.txt       # Core app
