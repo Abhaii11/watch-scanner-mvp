@@ -21,21 +21,50 @@ resale range, an estimated net profit, and a manual inspection checklist.
 
 ## 🖼️ Preview
 
+The app has three scan modes: **One watch**, **Tray list**, and **Live Scan**.
+The demos run in **mock mode** (no API key needed), so every result card shows
+the same sample watch and the two **DEMO** sold comps.
+Turn on `SCAN_MODE=vision_api` for real watch ID.
+
+### One watch scan
+
 Add a watch photo, type the seller's asking price, and scan:
 
 <img src="docs/screenshots/01-home.png" width="720" alt="Watch Scanner home screen with a watch photo and asking price filled in">
 
-Demo in **mock mode** (no API key needed): the app checks the photo, then shows
-the result card with the verdict, resale range, walk-away price, and net profit.
+The app checks the photo, then shows the result card with the verdict, resale
+range, walk-away price, net profit, red flags, and checklist:
 
-![Demo: scan a watch and get a verdict](docs/media/demo-scan.gif)
+![Demo: scan one watch and get a verdict](docs/media/demo-scan.gif)
 
-▶ [Watch the demo video (MP4)](docs/media/demo-scan.mp4)
+▶ [Watch the one-watch demo video (MP4)](docs/media/demo-scan.mp4)
 
 <img src="docs/screenshots/02-result-card.png" width="620" alt="Scan result card with verdict, resale range, sold comps, walk-away price, net profit, red flags, and inspection checklist">
 
-Mock mode always returns the same sample watch and the two **DEMO** sold comps.
-Turn on `SCAN_MODE=vision_api` for real watch ID.
+### Tray scan
+
+Pick **Tray list**, add a tray photo and the tray asking price, and scan. With
+the optional CV packages, the app opens a **Market scan** view: every detected
+watch gets a box and a **Tray ask** pill. Tap a box to scan that watch. Without
+the CV packages, the app falls back to the text tray list.
+
+<img src="docs/screenshots/03-tray-scan.png" width="720" alt="Market scan view of a watch tray with detection boxes and Tray ask pills">
+
+![Demo: scan a tray photo, tap a watch box, and get the result card](docs/media/demo-tray.gif)
+
+▶ [Watch the tray demo video (MP4)](docs/media/demo-tray.mp4)
+
+The demo tray photo is a rotated frame from `sample_clips/tray_watches_red.mp4`.
+
+### Live Scan (phone camera)
+
+Tap **Live Scan** for a full-screen camera. Enter the ask and press the shutter.
+The frozen frame gets a locked box with the watch name, era, resale range, net
+profit, and the price you pay, plus a result sheet with the full verdict:
+
+<img src="docs/screenshots/04-live-scan.png" width="640" alt="Live Scan camera view with a locked watch box, AR-style tags, and the verdict sheet">
+
+The Live Scan screenshot uses a camera image from `sample_images/`.
 
 ### Sample media
 
