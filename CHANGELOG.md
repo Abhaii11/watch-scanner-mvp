@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Static browser demo (`docs/demo/`) that runs the mock scan flow fully in the browser with no server, linked from the README.
 - Security response headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), bounded chunked upload checks (`413`), and atomic lock-guarded `data/scans.json` persistence in `backend/main.py`.
 - Frontend HTML escaping, `verdict` allowlisting, and safe URL/data-URL validation in `frontend/app.js`.
 - Community & open-source standards (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue/PR templates), GitHub Actions CI + CodeQL + Dependabot, `pyproject.toml`, and non-root Docker setup.

@@ -8,6 +8,9 @@ A local-first web app for flea-market and vintage watch hunting.
 Take a photo, enter the asking price, and get a watch ID, a conservative
 resale range, an estimated net profit, and a manual inspection checklist.
 
+**▶ [Try the browser demo](https://abhaii11.github.io/watch-scanner-mvp/demo/)**
+— no server, no install. It runs the mock scan flow fully in your browser.
+
 [![CI](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -25,6 +28,10 @@ The app has three scan modes: **One watch**, **Tray list**, and **Live Scan**.
 The demos run in **mock mode** (no API key needed), so every result card shows
 the same sample watch and the two **DEMO** sold comps.
 Turn on `SCAN_MODE=vision_api` for real watch ID.
+
+Want to click through it now? Open the
+**[browser demo](https://abhaii11.github.io/watch-scanner-mvp/demo/)**. It needs
+no server and no install, and it shows the same mock result card.
 
 ### One watch scan
 
@@ -319,6 +326,7 @@ watch-scanner-mvp/
 │   ├── comps.json         # Sample sold comps (DEMO rows)
 │   └── scans.json         # Local history (gitignored)
 ├── docs/
+│   ├── demo/              # Static browser demo (no server, mock mode)
 │   ├── screenshots/       # App screenshots for the README
 │   └── media/             # Demo GIF and MP4 (mock mode)
 ├── sample_images/         # Test watch photos (credits inside)

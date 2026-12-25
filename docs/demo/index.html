@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch Scanner — Browser Demo (Mock Mode)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234f8cff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="demo.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Watch Scanner</h1>
+          <p class="subtitle">Browser demo — mock mode</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill-mock">MOCK MODE</span>
+        <a class="btn-ghost" href="https://github.com/Abhaii11/watch-scanner-mvp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <p class="demo-note" role="note">
+      This demo runs fully in your browser. No server, no install, no upload.
+      The photo stays on your device. Mock mode always returns the same sample
+      watch (a 1970s Ruhla) and two <strong>DEMO</strong> sold comps.
+      To scan real watches, run the full app from the repo.
+    </p>
+
+    <main class="main-grid">
+      <!-- Input card: photo + asking price -->
+      <section class="glass-card input-card" aria-label="Scan input">
+        <form id="scanForm">
+          <div class="upload-row">
+            <label class="dropzone" for="dialInput">
+              <input id="dialInput" type="file" accept="image/*" />
+              <img id="dialPreview" class="preview-img" alt="Watch photo preview" src="sample-watch.jpg" />
+              <div id="dialPlaceholder" class="dropzone-placeholder hidden">
+                <span class="dropzone-icon">⌚</span>
+                <strong>Watch Photo</strong>
+                <span>Tap to pick a photo</span>
+              </div>
+            </label>
+
+            <div class="side-panel">
+              <strong>Photo</strong>
+              <span>Sample photo loaded. Pick your own if you like.</span>
+              <button id="useSampleBtn" type="button" class="btn-ghost">Use sample photo</button>
+              <span class="credit">Sample photo: Jonathan Mauer, CC BY-SA 4.0</span>
+            </div>
+          </div>
+
+          <div class="price-row">
+            <div class="field-group">
+              <label for="askingPrice">Seller Asking Price</label>
+              <div class="price-input-wrap">
+                <span id="currencyPrefix" class="currency-prefix">₹</span>
+                <input id="askingPrice" type="number" min="0" step="any" value="3000" required />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Currency</label>
+              <div class="segmented" role="group" aria-label="Currency toggle">
+                <button type="button" class="seg-btn active" data-currency="INR">₹ INR</button>
+                <button type="button" class="seg-btn" data-currency="USD">$ USD</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="scanBtn" type="submit" class="btn-primary">
+            <span id="scanSpinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="scanBtnText">Scan Watch &amp; Check Margin</span>
+          </button>
+          <p id="formError" class="error-banner hidden" role="alert"></p>
+        </form>
+      </section>
+
+      <!-- Result card (same fields as the real app) -->
+      <section id="resultCard" class="glass-card result-card hidden" aria-live="polite">
+        <div class="result-header">
+          <div>
+            <div class="meta-pills">
+              <span class="pill pill-mock">MOCK MODE</span>
+              <span class="pill pill-neutral">MEDIUM CONFIDENCE</span>
+            </div>
+            <h2 id="watchTitle">—</h2>
+            <p id="watchEra" class="era-text">—</p>
+            <p id="movementHint" class="movement-text">—</p>
+          </div>
+          <div id="verdictBadge" class="verdict-badge">—</div>
+        </div>
+
+        <div id="dealHeadline" class="deal-headline">
+          <div>
+            <span>Seller asks</span>
+            <strong id="dealAsk">—</strong>
+          </div>
+          <div class="deal-arrow" aria-hidden="true">→</div>
+          <div>
+            <span>Est. resale (working)</span>
+            <strong id="dealResale">—</strong>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>Resale Market Range</h3>
+          <div class="range-bars">
+            <div class="range-item">
+              <div class="range-labels">
+                <span>Working Condition</span>
+                <strong id="workingRangeText">—</strong>
+              </div>
+              <div class="bar-track">
+                <div id="workingBar" class="bar-fill bar-working"></div>
+              </div>
+            </div>
+            <div class="range-item">
+              <div class="range-labels">
+                <span>Parts / Non-Working</span>
+                <strong id="partsRangeText">—</strong>
+              </div>
+              <div class="bar-track">
+                <div id="partsBar" class="bar-fill bar-parts"></div>
+              </div>
+            </div>
+          </div>
+          <div class="comps-footer">
+            <span id="compsSource">—</span>
+            <a id="ebayLink" class="ebay-link" href="#" target="_blank" rel="noopener noreferrer">Open eBay Sold Listings ↗</a>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>Recently Sold Comps</h3>
+          <ul id="compsList" class="comps-list"></ul>
+        </div>
+
+        <div class="section-block profit-grid">
+          <div class="profit-box walk-away-box">
+            <span class="profit-label">Walk-Away Price (max offer)</span>
+            <strong id="walkAwayPrice" class="profit-value">—</strong>
+            <span id="walkAwaySub" class="profit-sub">Highest offer that keeps the target margin</span>
+          </div>
+          <div class="profit-box">
+            <span class="profit-label">Est. Net Profit (Working)</span>
+            <strong id="netProfitWorking" class="profit-value">—</strong>
+            <span class="profit-sub">Low-end working minus ask, fees &amp; repair</span>
+          </div>
+          <div class="profit-box">
+            <span class="profit-label">Worst-Case (Parts Only)</span>
+            <strong id="netProfitParts" class="profit-value">—</strong>
+            <span class="profit-sub">Low-end parts minus ask &amp; fees</span>
+          </div>
+        </div>
+
+        <div id="breakdownStrip" class="breakdown-strip"></div>
+        <p id="uncertaintyNote" class="uncertainty-note"></p>
+
+        <div class="section-block">
+          <h3>Watch-Specific Red Flags</h3>
+          <ul id="redFlagsList" class="flag-list"></ul>
+        </div>
+
+        <div class="section-block">
+          <div class="checklist-header">
+            <h3>Physical Inspection Checklist</h3>
+            <span id="checklistProgress" class="checklist-progress">0/0 checked</span>
+          </div>
+          <ul id="checklistList" class="checklist"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="demo-footer">
+      Prices are rough estimates, not live sold comps. The template app computes
+      profit in <code>backend/pricing.py</code>. This demo page uses a small
+      browser copy of the same formulas so it can run with no server.
+    </footer>
+  </div>
+
+  <script src="demo.js"></script>
+</body>
+</html>
