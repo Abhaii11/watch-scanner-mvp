@@ -9,6 +9,7 @@ Take a photo, enter the asking price, and get a watch ID, a conservative
 resale range, an estimated net profit, and a manual inspection checklist.
 
 **[▶ Try the browser demo](https://abhaii11.github.io/watch-scanner-mvp/demo/)** — no server, no install. Runs the mock scan flow fully in your browser.
+On supported phones, use your browser’s **Add to Home Screen** option to open the demo in a standalone window.
 
 [![CI](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/codeql.yml/badge.svg)](https://github.com/Abhaii11/watch-scanner-mvp/actions/workflows/codeql.yml)
