@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Watch Scanner — Browser Demo (Mock Mode)</title>
+  <meta name="description" content="Try Watch Scanner in your browser: pick a watch photo, enter the asking price, and get a buy / check / pass verdict with resale range, net profit and walk-away price. No server, no install." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Watch Scanner" />
+  <meta property="og:title" content="Watch Scanner — try the demo in your browser" />
+  <meta property="og:description" content="Snap a watch. Get a buy / check / pass verdict before you pay. Free and open source. This demo runs fully in your browser." />
+  <meta property="og:url" content="https://abhaii11.github.io/watch-scanner-mvp/demo/" />
+  <meta property="og:image" content="https://abhaii11.github.io/watch-scanner-mvp/demo/og-image.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Watch Scanner — try the demo in your browser" />
+  <meta name="twitter:description" content="Snap a watch. Get a buy / check / pass verdict before you pay. Free and open source. Runs fully in your browser." />
+  <meta name="twitter:image" content="https://abhaii11.github.io/watch-scanner-mvp/demo/og-image.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234f8cff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="demo.css" />
 </head>
@@ -26,14 +39,21 @@
     <p class="demo-note" role="note">
       This demo runs fully in your browser. No server, no install, no upload.
       The photo stays on your device. Mock mode always returns the same sample
-      watch (a 1970s Ruhla) and two <strong>DEMO</strong> sold comps.
-      To scan real watches, run the full app from the repo.
+      watches (a 1970s Ruhla in one-watch mode, plus a demo tray of three) and
+      two <strong>DEMO</strong> sold comps. These are sample numbers, not real
+      comps. To scan real watches, run the full app from the repo.
     </p>
 
     <main class="main-grid">
       <!-- Input card: photo + asking price -->
       <section class="glass-card input-card" aria-label="Scan input">
         <form id="scanForm">
+          <div class="mode-row">
+            <div class="segmented" role="group" aria-label="Scan mode">
+              <button type="button" class="seg-btn mode-btn active" data-mode="single">One watch</button>
+              <button type="button" class="seg-btn mode-btn" data-mode="tray">Tray list</button>
+            </div>
+          </div>
           <div class="upload-row">
             <label class="dropzone" for="dialInput">
               <input id="dialInput" type="file" accept="image/*" />
@@ -77,6 +97,16 @@
           </button>
           <p id="formError" class="error-banner hidden" role="alert"></p>
         </form>
+      </section>
+
+      <!-- Tray list card: tap a watch to open its full result card -->
+      <section id="trayCard" class="glass-card tray-card hidden" aria-live="polite">
+        <div class="tray-header">
+          <h3>Tray List</h3>
+          <span id="traySummary" class="tray-summary"></span>
+        </div>
+        <div id="trayList" class="tray-list"></div>
+        <p class="tray-hint">Tap a watch to open its full result card. Like the real app's text tray list, the lot ask is split equally between the watches.</p>
       </section>
 
       <!-- Result card (same fields as the real app) -->

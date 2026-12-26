@@ -6,11 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+_No unreleased changes yet._
+
+## [0.2.0] - 2026-12-26
+
 ### Added
-- Static browser demo (`docs/demo/`) that runs the mock scan flow fully in the browser with no server, linked from the README.
+- Static browser demo (`docs/demo/`) that runs the mock scan flow fully in the browser with no server, linked from the README. It covers both **One watch** and **Tray list** (three demo watches, equal ask split), an INR/USD toggle, a clear "sample numbers" note, and link-preview (Open Graph / Twitter) tags with a 1280×640 preview image (`docs/demo/og-image.png`).
+- [ROADMAP.md](ROADMAP.md) with done, next (help wanted) and later items, linked from the README and the Discussions.
+- Labels, issue templates and a Discussions setup that point new contributors to good first issues.
 - Security response headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), bounded chunked upload checks (`413`), and atomic lock-guarded `data/scans.json` persistence in `backend/main.py`.
 - Frontend HTML escaping, `verdict` allowlisting, and safe URL/data-URL validation in `frontend/app.js`.
 - Community & open-source standards (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue/PR templates), GitHub Actions CI + CodeQL + Dependabot, `pyproject.toml`, and non-root Docker setup.
+- Package version bumped to `0.2.0` in `pyproject.toml`.
+
+### Changed
+- README preview now shows light screenshots at the top (JPG, downscaled) and keeps the GIF demos and MP4 links inside a collapsible section, so the page loads faster on phones.
+- GitHub Actions: `codeql-action` group and `docker/setup-buildx-action` updated by Dependabot.
 
 ## [0.1.0] - 2026-12-23
 

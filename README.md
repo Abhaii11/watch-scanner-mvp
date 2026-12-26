@@ -29,16 +29,16 @@ Watch Scanner supports three workflows: **One watch**, **Tray list**, and **Live
 By default (`SCAN_MODE=mock`), every scan runs locally at zero API cost and shows the
 sample watch with two **DEMO** sold comps. Enable `SCAN_MODE=vision_api` for real Gemini Vision IDs.
 
-| One watch scan (`mock` flow) | Result card (profit, comps & checklist) |
+| Home screen | Result card (profit, comps & checklist) |
 | --- | --- |
-| ![Demo: scan one watch and get a verdict](docs/media/demo-scan.gif) | <img src="docs/screenshots/02-result-card.png" width="420" alt="Scan result card with verdict, resale range, sold comps, walk-away price, net profit, red flags, and inspection checklist"> |
+| <img src="docs/screenshots/01-home.jpg" width="420" alt="Watch Scanner home screen with a watch photo and asking price filled in"> | <img src="docs/screenshots/02-result-card.png" width="420" alt="Scan result card with verdict, resale range, sold comps, walk-away price, net profit, red flags, and inspection checklist"> |
 
 <details>
-<summary>📸 More screenshots, Tray scan demo, Live Scan HUD & MP4 videos</summary>
+<summary>🎞️ GIF demos, Tray scan, Live Scan HUD & MP4 videos</summary>
 
-### Home screen & One-watch video
+### One-watch demo
 
-<img src="docs/screenshots/01-home.png" width="680" alt="Watch Scanner home screen with a watch photo and asking price filled in">
+![Demo: scan one watch and get a verdict](docs/media/demo-scan.gif)
 
 ▶ [Watch the one-watch demo video (MP4)](docs/media/demo-scan.mp4)
 
@@ -49,7 +49,7 @@ the optional CV packages, the app opens a **Market scan** view: every detected
 watch gets a box and a **Tray ask** pill. Tap a box to crop and scan that watch.
 Without the CV packages, the app falls back to the text tray list.
 
-<img src="docs/screenshots/03-tray-scan.png" width="680" alt="Market scan view of a watch tray with detection boxes and Tray ask pills">
+<img src="docs/screenshots/03-tray-scan.jpg" width="680" alt="Market scan view of a watch tray with detection boxes and Tray ask pills">
 
 ![Demo: scan a tray photo, tap a watch box, and get the result card](docs/media/demo-tray.gif)
 
@@ -63,7 +63,7 @@ Tap **Live Scan** for a full-screen camera. Enter the asking price and press the
 The frozen frame locks a box around the watch with AR-style tags (name, era, resale range,
 net profit, and offer price) alongside a glass verdict sheet.
 
-<img src="docs/screenshots/04-live-scan.png" width="640" alt="Live Scan camera view with a locked watch box, AR-style tags, and the verdict sheet">
+<img src="docs/screenshots/04-live-scan.jpg" width="640" alt="Live Scan camera view with a locked watch box, AR-style tags, and the verdict sheet">
 
 ### Sample media included in repo
 
@@ -276,7 +276,7 @@ watch-scanner-mvp/
 │   ├── comps.json         # Sample sold comps (DEMO rows)
 │   └── scans.json         # Local scan history (gitignored)
 ├── docs/
-│   ├── demo/              # Static browser demo (GitHub Pages)
+│   ├── demo/              # Static browser demo: one watch + tray list (GitHub Pages)
 │   ├── screenshots/       # App screenshots
 │   └── media/             # Demo GIFs and MP4 clips
 ├── sample_images/         # CC BY-SA test watch photos (credits inside)
@@ -289,6 +289,7 @@ watch-scanner-mvp/
 ├── Dockerfile             # Non-root container image (UID 10001)
 ├── docker-compose.yml     # One-command Docker setup
 ├── CHANGELOG.md           # Release history
+├── ROADMAP.md             # What's next and where help is welcome
 ├── CONTRIBUTING.md        # Development setup & PR guide
 ├── SECURITY.md            # Private vulnerability reporting policy
 ├── CODE_OF_CONDUCT.md     # Community standards
@@ -313,6 +314,8 @@ watch-scanner-mvp/
 
 ## 🤝 Contributing & Docs
 
+- [ROADMAP.md](ROADMAP.md) — what is planned and where help is welcome. Start with a [`good first issue`](https://github.com/Abhaii11/watch-scanner-mvp/labels/good%20first%20issue).
+- [Discussions](https://github.com/Abhaii11/watch-scanner-mvp/discussions) — ask questions, share ideas and show your finds.
 - [CHANGELOG.md](CHANGELOG.md) — release history and notable changes.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — setup, coding guardrails, and pull request workflow.
 - [SECURITY.md](SECURITY.md) — private vulnerability reporting and deployment notes.

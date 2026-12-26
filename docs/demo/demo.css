@@ -100,6 +100,10 @@ body {
   gap: 18px;
 }
 
+.mode-row {
+  margin-bottom: 12px;
+}
+
 .upload-row {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -627,6 +631,85 @@ body {
 .checklist input[type="checkbox"] {
   margin-top: 3px;
   accent-color: var(--accent);
+}
+
+.tray-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tray-header h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.tray-summary {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tray-list {
+  display: grid;
+  gap: 8px;
+}
+
+.tray-row {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.tray-row:hover {
+  border-color: var(--accent);
+}
+
+.tray-row-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tray-row-main strong {
+  overflow-wrap: anywhere;
+}
+
+.tray-row-main span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.tray-row-nums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tray-hint {
+  margin: 10px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
 }
 
 .demo-footer {

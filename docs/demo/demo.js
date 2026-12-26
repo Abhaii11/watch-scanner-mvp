@@ -7,7 +7,7 @@
  * can run with no server.
  */
 
-const state = { currency: "INR" };
+const state = { currency: "INR", mode: "single" };
 
 const SAMPLE_PHOTO_URL = "sample-watch.jpg";
 
@@ -59,6 +59,55 @@ const MOCK_WATCH = {
   uncertaintyNote: "Demo fixture: inspect movement and pushers in person before buying.",
 };
 
+// Mock tray from backend/scanner.py (_mock_tray): the Ruhla above plus two more.
+const TRAY_WATCHES = [
+  MOCK_WATCH,
+  {
+    brand: "Seiko",
+    model: "5 Automatic (Demo)",
+    era: "1970s–1980s (Japan)",
+    confidence: "medium",
+    working: { minUsd: 70, maxUsd: 110 },
+    parts: { minUsd: 25, maxUsd: 45 },
+    movementHint: "Seiko 7S26 / 6309 automatic",
+    compsSource: "DEMO DATA — mock tray item (verify live eBay sold comps)",
+    ebayQuery: "Seiko 5 automatic vintage watch",
+    redFlags: [
+      "Demo tray item: check that the movement runs for 30+ seconds.",
+      "Demo tray item: check crystal scratches and crown operation.",
+    ],
+    checklist: [
+      "Movement running: watch ticks steadily for 30+ seconds.",
+      "Crown & winding: winds smoothly with no slipping stem.",
+      "Dial & hands wear: check print, moisture, and redial signs.",
+    ],
+    comps: [],
+    uncertaintyNote: "Demo fixture: check day/date quickset and rotor noise.",
+  },
+  {
+    brand: "Citizen",
+    model: "Eagle 7 (Demo)",
+    era: "1980s (Japan)",
+    confidence: "low",
+    working: { minUsd: 45, maxUsd: 80 },
+    parts: { minUsd: 18, maxUsd: 35 },
+    movementHint: "Citizen 8200 automatic",
+    compsSource: "DEMO DATA — mock tray item (verify live eBay sold comps)",
+    ebayQuery: "Citizen Eagle 7 vintage watch",
+    redFlags: [
+      "Demo tray item: check that the movement runs for 30+ seconds.",
+      "Demo tray item: check crystal scratches and crown operation.",
+    ],
+    checklist: [
+      "Movement running: watch ticks steadily for 30+ seconds.",
+      "Crown & winding: winds smoothly with no slipping stem.",
+      "Dial & hands wear: check print, moisture, and redial signs.",
+    ],
+    comps: [],
+    uncertaintyNote: "Demo fixture: dial text is often faded on this model.",
+  },
+];
+
 /* ===== Pricing copy (see backend/pricing.py for the source version) ===== */
 
 function round2(value) {
@@ -85,17 +134,17 @@ function roundDown(amount, currency) {
   return Math.max(0, Math.floor(Math.round(amount * 1e6) / 1e6));
 }
 
-function calculateResult(askingPrice, currency) {
+function calculateResult(askingPrice, currency, watch = MOCK_WATCH) {
   const feePct = FEE_PCT;
   const feeRate = feePct / 100;
-  const workingMin = convertUsd(MOCK_WATCH.working.minUsd, currency);
-  const workingMax = convertUsd(MOCK_WATCH.working.maxUsd, currency);
-  const partsMin = convertUsd(MOCK_WATCH.parts.minUsd, currency);
-  const partsMax = convertUsd(MOCK_WATCH.parts.maxUsd, currency);
+  const workingMin = convertUsd(watch.working.minUsd, currency);
+  const workingMax = convertUsd(watch.working.maxUsd, currency);
+  const partsMin = convertUsd(watch.parts.minUsd, currency);
+  const partsMax = convertUsd(watch.parts.maxUsd, currency);
   const repairBuffer = currency === "INR" ? REPAIR_BUFFER_INR : REPAIR_BUFFER_USD;
 
-  const workingFixedUsd = tieredFixedFeeUsd(MOCK_WATCH.working.minUsd, FIXED_ORDER_FEE_USD);
-  const partsFixedUsd = tieredFixedFeeUsd(MOCK_WATCH.parts.minUsd, FIXED_ORDER_FEE_USD);
+  const workingFixedUsd = tieredFixedFeeUsd(watch.working.minUsd, FIXED_ORDER_FEE_USD);
+  const partsFixedUsd = tieredFixedFeeUsd(watch.parts.minUsd, FIXED_ORDER_FEE_USD);
   const workingFixedLocal = convertUsd(workingFixedUsd, currency);
   const partsFixedLocal = convertUsd(partsFixedUsd, currency);
 
@@ -111,7 +160,7 @@ function calculateResult(askingPrice, currency) {
 
   let verdict;
   if (netWorking <= 0) verdict = "PASS";
-  else if (netParts >= 0 && MOCK_WATCH.confidence !== "low") verdict = "BUY";
+  else if (netParts >= 0 && watch.confidence !== "low") verdict = "BUY";
   else verdict = "CHECK_FIRST";
 
   return {
@@ -150,6 +199,9 @@ const scanSpinner = $("scanSpinner");
 const scanBtnText = $("scanBtnText");
 const formError = $("formError");
 const resultCard = $("resultCard");
+const trayCard = $("trayCard");
+const traySummary = $("traySummary");
+const trayList = $("trayList");
 
 function formatMoney(value, currency) {
   const symbol = currency === "USD" ? "$" : "₹";
@@ -192,12 +244,12 @@ useSampleBtn.addEventListener("click", () => {
   showPhoto(SAMPLE_PHOTO_URL);
 });
 
-function renderResult(result) {
+function renderResult(result, watch = MOCK_WATCH) {
   resultCard.classList.remove("hidden");
 
-  $("watchTitle").textContent = `${MOCK_WATCH.brand} — ${MOCK_WATCH.model}`;
-  $("watchEra").textContent = MOCK_WATCH.era;
-  $("movementHint").textContent = `Movement hint: ${MOCK_WATCH.movementHint}`;
+  $("watchTitle").textContent = `${watch.brand} — ${watch.model}`;
+  $("watchEra").textContent = watch.era;
+  $("movementHint").textContent = `Movement hint: ${watch.movementHint}`;
 
   const verdictBadge = $("verdictBadge");
   verdictBadge.textContent = result.verdict.replace("_", " ");
@@ -216,13 +268,18 @@ function renderResult(result) {
   $("workingBar").style.width = `${Math.min(100, (result.resaleWorkingMax / maxRange) * 100)}%`;
   $("partsBar").style.width = `${Math.max(12, Math.min(100, (result.resalePartsMax / maxRange) * 100))}%`;
 
-  $("compsSource").textContent = MOCK_WATCH.compsSource;
+  $("compsSource").textContent = watch.compsSource;
   const ebayLink = $("ebayLink");
-  ebayLink.href = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(MOCK_WATCH.ebayQuery)}&LH_Sold=1&LH_Complete=1`;
+  ebayLink.href = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(watch.ebayQuery)}&LH_Sold=1&LH_Complete=1`;
 
   const compsList = $("compsList");
   compsList.innerHTML = "";
-  MOCK_WATCH.comps.forEach((comp) => {
+  if (!watch.comps.length) {
+    const li = document.createElement("li");
+    li.textContent = "No saved sold comps for this demo watch. The range above is a rough estimate.";
+    compsList.appendChild(li);
+  }
+  watch.comps.forEach((comp) => {
     const li = document.createElement("li");
     const title = document.createElement("span");
     title.textContent = comp.title;
@@ -256,11 +313,11 @@ function renderResult(result) {
     `Repair buffer: ${formatMoney(result.repairBuffer, result.currency)} • ` +
     `Target margin: ${result.targetMarginPct}%`;
 
-  $("uncertaintyNote").textContent = `Note: ${MOCK_WATCH.uncertaintyNote}`;
+  $("uncertaintyNote").textContent = `Note: ${watch.uncertaintyNote}`;
 
   const redFlagsList = $("redFlagsList");
   redFlagsList.innerHTML = "";
-  MOCK_WATCH.redFlags.forEach((flag) => {
+  watch.redFlags.forEach((flag) => {
     const li = document.createElement("li");
     li.textContent = flag;
     redFlagsList.appendChild(li);
@@ -268,13 +325,13 @@ function renderResult(result) {
 
   const checklistList = $("checklistList");
   const checklistProgress = $("checklistProgress");
-  const total = MOCK_WATCH.checklist.length;
+  const total = watch.checklist.length;
   const updateProgress = () => {
     const checked = checklistList.querySelectorAll("input:checked").length;
     checklistProgress.textContent = `${checked}/${total} checked`;
   };
   checklistList.innerHTML = "";
-  MOCK_WATCH.checklist.forEach((item) => {
+  watch.checklist.forEach((item) => {
     const li = document.createElement("li");
     const label = document.createElement("label");
     const checkbox = document.createElement("input");
@@ -290,6 +347,65 @@ function renderResult(result) {
   updateProgress();
 }
 
+function renderTray(lotAsk, currency) {
+  trayCard.classList.remove("hidden");
+  const share = lotAsk / TRAY_WATCHES.length;
+  traySummary.textContent =
+    `${TRAY_WATCHES.length} watches • lot ask split: ${formatMoney(share, currency)} per watch`;
+  trayList.innerHTML = "";
+  TRAY_WATCHES.forEach((watch) => {
+    const item = calculateResult(share, currency, watch);
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "tray-row";
+
+    const main = document.createElement("div");
+    main.className = "tray-row-main";
+    const name = document.createElement("strong");
+    name.textContent = `${watch.brand} — ${watch.model}`;
+    const conf = document.createElement("span");
+    conf.textContent = `${watch.confidence.toUpperCase()} confidence`;
+    main.appendChild(name);
+    main.appendChild(conf);
+
+    const nums = document.createElement("div");
+    nums.className = "tray-row-nums";
+    const range = document.createElement("span");
+    range.textContent = `Working ${formatMoney(item.resaleWorkingMin, currency)} – ${formatMoney(item.resaleWorkingMax, currency)}`;
+    const net = document.createElement("span");
+    net.className = item.estimatedNetProfitWorking >= 0 ? "profit-positive" : "profit-negative";
+    net.textContent = `Net ${formatMoney(item.estimatedNetProfitWorking, currency)}`;
+    const badge = document.createElement("span");
+    badge.className = `verdict-badge verdict-${item.verdict}`;
+    badge.textContent = item.verdict.replace("_", " ");
+    nums.appendChild(range);
+    nums.appendChild(net);
+    nums.appendChild(badge);
+
+    row.appendChild(main);
+    row.appendChild(nums);
+    row.addEventListener("click", () => {
+      renderResult(item, watch);
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    trayList.appendChild(row);
+  });
+}
+
+document.querySelectorAll(".mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+    const isTray = state.mode === "tray";
+    scanBtnText.textContent = isTray ? "Scan Tray & List Watches" : "Scan Watch & Check Margin";
+    if (!isTray) {
+      trayCard.classList.add("hidden");
+    }
+  });
+});
+
 scanForm.addEventListener("submit", (e) => {
   e.preventDefault();
   formError.classList.add("hidden");
@@ -302,15 +418,24 @@ scanForm.addEventListener("submit", (e) => {
     return;
   }
 
+  const isTray = state.mode === "tray";
+
   // Short pause so the demo feels like a scan, then show the result.
   scanBtn.disabled = true;
   scanSpinner.classList.remove("hidden");
-  scanBtnText.textContent = "Analyzing watch…";
+  scanBtnText.textContent = isTray ? "Listing tray watches…" : "Analyzing watch…";
   window.setTimeout(() => {
-    renderResult(calculateResult(ask, state.currency));
+    if (isTray) {
+      resultCard.classList.add("hidden");
+      renderTray(ask, state.currency);
+      trayCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      trayCard.classList.add("hidden");
+      renderResult(calculateResult(ask, state.currency));
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     scanBtn.disabled = false;
     scanSpinner.classList.add("hidden");
-    scanBtnText.textContent = "Scan Watch & Check Margin";
-    resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    scanBtnText.textContent = isTray ? "Scan Tray & List Watches" : "Scan Watch & Check Margin";
   }, 600);
 });
