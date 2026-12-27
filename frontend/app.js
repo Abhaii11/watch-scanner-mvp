@@ -154,6 +154,38 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
   });
 });
 
+const copySummary = document.getElementById("copySummary");
+const copyStatus = document.getElementById("copyStatus");
+let copyTimer;
+let copyRequest = 0;
+
+document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+  const request = ++copyRequest;
+  clearTimeout(copyTimer);
+  copyStatus.textContent = "";
+
+  // Use the displayed values, including the currency and any missing walk-away price.
+  const summary = [
+    watchTitle.textContent,
+    `Ask: ${dealAsk.textContent}`,
+    `Resale (working): ${workingRangeText.textContent}`,
+    `Est. net profit (working): ${netProfitWorking.textContent}`,
+    `Walk-away price: ${walkAwayPrice.textContent}`,
+    `Verdict: ${verdictBadge.textContent}`,
+  ].join("\n");
+
+  let message;
+  try {
+    await navigator.clipboard.writeText(summary);
+    message = "Copied";
+  } catch {
+    message = "Could not copy. Check clipboard access.";
+  }
+  if (request !== copyRequest) return;
+  copyStatus.textContent = message;
+  copyTimer = setTimeout(() => { copyStatus.textContent = ""; }, 3000);
+});
+
 function renderResult(scan) {
   resultCard.classList.remove("hidden");
   // Keep the last shown result so it still opens without a network call.
@@ -207,6 +239,11 @@ function renderResult(scan) {
   }
 
   const isRetake = scan.verdict === "RETAKE" || scan.estimated_net_profit_working === null;
+  // Ignore pending clipboard feedback from the previous scan.
+  copyRequest++;
+  clearTimeout(copyTimer);
+  copyStatus.textContent = "";
+  copySummary.classList.toggle("hidden", isRetake);
   if (isRetake) {
     // Step 9: a clear title instead of "Unknown — Unknown". The AI note still shows below.
     // A local photo-check retake says why the photo was not sent.
