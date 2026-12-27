@@ -901,6 +901,11 @@ body {
 }
 
 @media (max-width: 640px) {
+  .topbar,
+  .topbar-actions {
+    flex-wrap: wrap;
+  }
+
   .upload-row,
   .price-row,
   .profit-grid {
