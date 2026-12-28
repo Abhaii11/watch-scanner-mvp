@@ -98,6 +98,7 @@ const openHistoryBtn = document.getElementById("openHistoryBtn");
 const closeHistoryBtn = document.getElementById("closeHistoryBtn");
 const historyList = document.getElementById("historyList");
 const historyCount = document.getElementById("historyCount");
+const exportHistoryBtn = document.getElementById("exportHistoryBtn");
 const tripSummary = document.getElementById("tripSummary");
 
 function formatMoney(value, currency) {
@@ -419,8 +420,35 @@ function renderTripSummary() {
   tripSummary.classList.remove("hidden");
 }
 
+function csvCell(value) {
+  let text = String(value ?? "");
+  // Keep watch names read as text in spreadsheets, even if they look like formulas.
+  if (typeof value === "string" && /^[\s]*[=+@-]/.test(value)) text = "'" + text;
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function exportHistory() {
+  if (!state.scans.length) return;
+  const rows = [["date", "watch", "verdict", "currency", "asking price", "bought price", "sold price"]];
+  for (const scan of state.scans) {
+    const watch = [scan.brand, scan.model].filter(Boolean).join(" ");
+    rows.push([scan.created_at, watch, scan.verdict, scan.currency,
+      scan.asking_price, scan.bought_price, scan.sold_price]);
+  }
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "watch-scanner-history.csv";
+  document.body.appendChild(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function renderHistory() {
   historyCount.textContent = String(state.scans.length);
+  exportHistoryBtn.hidden = state.scans.length === 0;
   renderTripSummary();
   if (!state.scans.length) {
     historyList.innerHTML = '<p class="empty-history">No scans saved yet.</p>';
@@ -556,6 +584,7 @@ function closeDrawer() {
 
 openHistoryBtn.addEventListener("click", openDrawer);
 closeHistoryBtn.addEventListener("click", closeDrawer);
+exportHistoryBtn.addEventListener("click", exportHistory);
 drawerBackdrop.addEventListener("click", closeDrawer);
 
 scanForm.addEventListener("submit", async (e) => {
