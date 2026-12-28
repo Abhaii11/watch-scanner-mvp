@@ -143,6 +143,7 @@ Open **<http://localhost:8000>** to scan (interactive API docs at **<http://loca
 - **Real sold comps (`data/comps.json`)** — keyword-matched sold listings override the AI working resale range and display dates/sources on the card.
 - **Tray scan (`POST /api/scan-tray` & optional `POST /api/detect-tray`)** — splits lot ask across visible watches; with optional CV packages installed, renders tappable bounding boxes with 15% padded crops.
 - **History, trip P&L & offline queue** — saves scan thumbnails (`data/scans.json`), bought/sold profit tracking (`PATCH /api/scans/{id}`), and queues offline phone scans in `localStorage` until signal returns.
+- **Export CSV** in History downloads the saved scans and their deal prices. Missing prices appear as blank cells.
 - **LAN security & upload limits** — bounded 20 MB upload streaming, atomic lock-guarded JSON writes, defensive security headers, and optional `APP_PASSCODE`.
 - **Reel-style video overlay (`scripts/annotate_video.py`)** — optional YOLOE-26 + ByteTrack three-beat video renderer.
 
