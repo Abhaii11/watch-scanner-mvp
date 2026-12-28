@@ -20,6 +20,7 @@ and [`help wanted`](https://github.com/Abhaii11/watch-scanner-mvp/labels/help%20
 - Installable browser demo with web app manifest and icons ([#15](https://github.com/Abhaii11/watch-scanner-mvp/pull/15))
 - Report a wrong result link with a prefilled GitHub issue ([#21](https://github.com/Abhaii11/watch-scanner-mvp/pull/21), fixes [#17](https://github.com/Abhaii11/watch-scanner-mvp/issues/17))
 - Export saved scans to CSV from History ([#20](https://github.com/Abhaii11/watch-scanner-mvp/pull/20), fixes [#18](https://github.com/Abhaii11/watch-scanner-mvp/issues/18))
+- Copy summary and Share buttons in the browser demo, with the demo link in the shared text (fixes [#16](https://github.com/Abhaii11/watch-scanner-mvp/issues/16))
 
 ## Next (help wanted)
 
@@ -27,8 +28,9 @@ and [`help wanted`](https://github.com/Abhaii11/watch-scanner-mvp/labels/help%20
 - **Tune the photo check for tray crops** ([#6](https://github.com/Abhaii11/watch-scanner-mvp/issues/6)) — small cropped watches should not fail with "too small / retake"
 - **Test the browser demo in CI** ([#7](https://github.com/Abhaii11/watch-scanner-mvp/issues/7)) — a headless-browser check that the demo numbers still match `backend/pricing.py`
 - **Split the tray ask by value, not equally** ([#8](https://github.com/Abhaii11/watch-scanner-mvp/issues/8)) — optional mode that gives each watch a share based on its resale range
-- **Copy summary button in the browser demo** ([#16](https://github.com/Abhaii11/watch-scanner-mvp/issues/16)) — bring the real app's copy button to `docs/demo/`
 - **Offline browser demo** ([#19](https://github.com/Abhaii11/watch-scanner-mvp/issues/19)) — service worker so the demo opens without a network after the first visit
+- **Reset button in the browser demo** ([#22](https://github.com/Abhaii11/watch-scanner-mvp/issues/22)) — clear the form and results and start over
+- **One command for all local checks** ([#23](https://github.com/Abhaii11/watch-scanner-mvp/issues/23)) — a small script that runs tests, compile check, `node --check` and ruff
 
 ## Later
 

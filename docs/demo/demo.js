@@ -203,6 +203,52 @@ const trayCard = $("trayCard");
 const traySummary = $("traySummary");
 const trayList = $("trayList");
 
+// Share text ends with this link, so a shared result brings people to the demo.
+const DEMO_URL = "https://abhaii11.github.io/watch-scanner-mvp/demo/";
+const copySummary = $("copySummary");
+const copySummaryBtn = $("copySummaryBtn");
+const shareResultBtn = $("shareResultBtn");
+const copyStatus = $("copyStatus");
+let copyTimer;
+
+// Build the summary from the text on screen, so it uses the current currency.
+function resultSummary() {
+  return [
+    $("watchTitle").textContent,
+    `Ask: ${$("dealAsk").textContent}`,
+    `Resale (working): ${$("workingRangeText").textContent}`,
+    `Est. net profit (working): ${$("netProfitWorking").textContent}`,
+    `Walk-away price: ${$("walkAwayPrice").textContent}`,
+    `Verdict: ${$("verdictBadge").textContent}`,
+    `Sample numbers from the Watch Scanner browser demo: ${DEMO_URL}`,
+  ].join("\n");
+}
+
+copySummaryBtn.addEventListener("click", async () => {
+  clearTimeout(copyTimer);
+  copyStatus.textContent = "";
+  let message;
+  try {
+    await navigator.clipboard.writeText(resultSummary());
+    message = "Copied";
+  } catch {
+    message = "Could not copy. Check clipboard access.";
+  }
+  copyStatus.textContent = message;
+  copyTimer = setTimeout(() => { copyStatus.textContent = ""; }, 3000);
+});
+
+if (typeof navigator.share === "function") {
+  shareResultBtn.classList.remove("hidden");
+  shareResultBtn.addEventListener("click", async () => {
+    try {
+      await navigator.share({ title: $("watchTitle").textContent, text: resultSummary() });
+    } catch {
+      // The user closed the share sheet. Nothing to do.
+    }
+  });
+}
+
 function formatMoney(value, currency) {
   const symbol = currency === "USD" ? "$" : "₹";
   const rounded = currency === "USD"
@@ -246,6 +292,9 @@ useSampleBtn.addEventListener("click", () => {
 
 function renderResult(result, watch = MOCK_WATCH) {
   resultCard.classList.remove("hidden");
+  copySummary.classList.remove("hidden");
+  clearTimeout(copyTimer);
+  copyStatus.textContent = "";
 
   $("watchTitle").textContent = `${watch.brand} — ${watch.model}`;
   $("watchEra").textContent = watch.era;
