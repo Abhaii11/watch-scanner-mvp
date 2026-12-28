@@ -19,6 +19,9 @@ out/
 mobileclip*.ts
 *.onnx
 
+# Local notes (not part of the public repo)
+docs/GROWTH.md
+
 # Local agent/tool folders
 .freebuff/
 
