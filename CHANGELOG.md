@@ -7,8 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- Report a wrong result from the scan card. The link prefills a GitHub bug report with the scan mode, watch, verdict and currency.
-- Copy a scan summary from the result card, including the watch, ask, working resale range, estimated net profit, walk-away price and verdict.
+- Report a wrong result from the scan card. The link prefills a GitHub bug report with the scan mode, watch, verdict and currency ([#21](https://github.com/Abhaii11/watch-scanner-mvp/pull/21)).
+- Copy a scan summary from the result card, including the watch, ask, working resale range, estimated net profit, walk-away price and verdict ([#14](https://github.com/Abhaii11/watch-scanner-mvp/pull/14)).
+- Export saved scans to CSV from History: date, watch, verdict, currency, asking price, bought price and sold price ([#20](https://github.com/Abhaii11/watch-scanner-mvp/pull/20)).
+- Web app manifest and icons for the browser demo, so it can be added to a phone home screen ([#15](https://github.com/Abhaii11/watch-scanner-mvp/pull/15)).
+
+### Fixed
+- Top bar no longer overflows on 320 px wide phones ([#13](https://github.com/Abhaii11/watch-scanner-mvp/pull/13)).
 
 ## [0.2.0] - 2026-12-26
 

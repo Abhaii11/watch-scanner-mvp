@@ -316,6 +316,8 @@ watch-scanner-mvp/
 
 ## 🤝 Contributing & Docs
 
+Thanks to everyone who helped: [@sahillshah](https://github.com/sahillshah) (copy summary button, demo manifest, mobile top bar) and [@shi1720](https://github.com/shi1720) (CSV export, report a wrong result), plus Dependabot.
+
 - [ROADMAP.md](ROADMAP.md) — what is planned and where help is welcome. Start with a [`good first issue`](https://github.com/Abhaii11/watch-scanner-mvp/labels/good%20first%20issue).
 - [Discussions](https://github.com/Abhaii11/watch-scanner-mvp/discussions) — ask questions, share ideas and show your finds.
 - [CHANGELOG.md](CHANGELOG.md) — release history and notable changes.
