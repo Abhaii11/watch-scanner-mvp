@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Report a wrong result from the scan card. The link prefills a GitHub bug report with the scan mode, watch, verdict and currency.
 - Copy a scan summary from the result card, including the watch, ask, working resale range, estimated net profit, walk-away price and verdict.
 
 ## [0.2.0] - 2026-12-26

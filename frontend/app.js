@@ -156,6 +156,7 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
 
 const copySummary = document.getElementById("copySummary");
 const copyStatus = document.getElementById("copyStatus");
+const reportWrongResult = document.getElementById("reportWrongResult");
 let copyTimer;
 let copyRequest = 0;
 
@@ -188,6 +189,22 @@ document.getElementById("copySummaryBtn").addEventListener("click", async () => 
 
 function renderResult(scan) {
   resultCard.classList.remove("hidden");
+  reportWrongResult.classList.toggle("hidden", Boolean(scan.photo_retake));
+  if (!scan.photo_retake) {
+    const watch = [scan.brand, scan.model].filter(Boolean).join(" ");
+    const mode = scan.is_mock ? "mock" : "vision_api";
+    const report = new URL("https://github.com/Abhaii11/watch-scanner-mvp/issues/new");
+    report.searchParams.set("template", "bug_report.yml");
+    report.searchParams.set("title", "[Bug]: Wrong scan result" + (watch ? ` for ${watch}` : ""));
+    // The bug form calls its description field "summary". Share only these four details.
+    report.searchParams.set("summary", [
+      `Scan mode: ${mode}`,
+      `Watch: ${watch}`,
+      `Verdict: ${scan.verdict}`,
+      `Currency: ${scan.currency}`,
+    ].join("\n"));
+    reportWrongResult.href = report.href;
+  }
   // Keep the last shown result so it still opens without a network call.
   // A local photo-check retake is not a scan result, so do not cache it.
   if (!scan.photo_retake) writeStore(LAST_SCAN_KEY, scan);
