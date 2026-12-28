@@ -15,16 +15,20 @@ and [`help wanted`](https://github.com/Abhaii11/watch-scanner-mvp/labels/help%20
 - Live Scan phone camera HUD, history, trip P&L, offline queue
 - Static browser demo (one watch + tray list) on GitHub Pages
 - CI, CodeQL, Scorecard, Dependabot, Docker, security policy
+- Top bar fits 320 px phones ([#13](https://github.com/Abhaii11/watch-scanner-mvp/pull/13))
+- Share button: copy a short text summary of a scan result ([#14](https://github.com/Abhaii11/watch-scanner-mvp/pull/14))
+- Installable browser demo with web app manifest and icons ([#15](https://github.com/Abhaii11/watch-scanner-mvp/pull/15))
 
 ## Next (help wanted)
 
-- **Add sold comps from the UI** — a small form that appends to `data/comps.json` instead of editing JSON by hand
-- **Fix the top bar on 320 px phones** — the History button pushes the page wider than the screen
-- **Tune the photo check for tray crops** — small cropped watches should not fail with "too small / retake"
-- **Test the browser demo in CI** — a headless-browser check that the demo numbers still match `backend/pricing.py`
-- **Split the tray ask by value, not equally** — optional mode that gives each watch a share based on its resale range
-- **Add a web app manifest** — lets the demo install to a phone home screen
-- **Share button** — copy a short text summary of a scan result
+- **Add sold comps from the UI** ([#5](https://github.com/Abhaii11/watch-scanner-mvp/issues/5)) — a small form that appends to `data/comps.json` instead of editing JSON by hand
+- **Tune the photo check for tray crops** ([#6](https://github.com/Abhaii11/watch-scanner-mvp/issues/6)) — small cropped watches should not fail with "too small / retake"
+- **Test the browser demo in CI** ([#7](https://github.com/Abhaii11/watch-scanner-mvp/issues/7)) — a headless-browser check that the demo numbers still match `backend/pricing.py`
+- **Split the tray ask by value, not equally** ([#8](https://github.com/Abhaii11/watch-scanner-mvp/issues/8)) — optional mode that gives each watch a share based on its resale range
+- **Copy summary button in the browser demo** ([#16](https://github.com/Abhaii11/watch-scanner-mvp/issues/16)) — bring the real app's copy button to `docs/demo/`
+- **Report a wrong result** ([#17](https://github.com/Abhaii11/watch-scanner-mvp/issues/17)) — a link on the result card that opens a prefilled GitHub issue
+- **Export saved scans to CSV** ([#18](https://github.com/Abhaii11/watch-scanner-mvp/issues/18)) — download the History list as a spreadsheet
+- **Offline browser demo** ([#19](https://github.com/Abhaii11/watch-scanner-mvp/issues/19)) — service worker so the demo opens without a network after the first visit
 
 ## Later
 
